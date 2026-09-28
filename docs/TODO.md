@@ -134,19 +134,21 @@
 ## Audyt 2026-09-28 — Etap 2: Silnik zgodny z harmonogramami bankowymi
 
 - refaktoryzacja `CalculatorService.compute()` (~436 linii) bez zmiany wyników: resolver stopy (okres + składniki efektywne), generyczny kalkulator kosztu cyklicznego zamiast 3 skopiowanych bloków w `calcInsuranceCostForMonth`, kalkulator nadpłat, builder wiersza; nowe typy w `src/app/model`
-- dzień spłaty raty (1–28) i dzień uruchomienia kredytu w "Danych podstawowych" oraz konwencja naliczania odsetek (enum `ACTUAL_365` domyślnie, `ACTUAL_360`, `THIRTY_360` = obecny model r/12): odsetki = saldo × r × dni między terminami płatności / baza, pierwsza rata proporcjonalna do liczby dni od uruchomienia, rata annuitetowa nadal ze wzoru r/12
+- dzień spłaty raty (1–28) i dzień uruchomienia kredytu w "Danych podstawowych"; odsetki naliczane za rzeczywistą liczbę dni (ACT/365) jako jedyny model — bez trybu zgodności z dotychczasowym liczeniem r/12 i bez wyboru konwencji: odsetki = saldo × r × dni między kolejnymi terminami płatności / 365, pierwsza rata proporcjonalna do liczby dni od uruchomienia, rata annuitetowa nadal ze wzoru r/12 (różnicę dni przejmuje część kapitałowa)
+- nowy model obowiązuje także dla zapisanych kalkulacji — po aktualizacji zmieniają się ich odsetki i salda (rata annuitetowa bez zmian); zapisy bez nowych pól dostają wartości domyślne dnia uruchomienia i dnia spłaty; opisać zmianę w informacji o wydaniu
+- dokumentacja: zastąpić opis odsetek `r/12` modelem ACT/365 w `harmonogram-splaty.md`, `okresy-oprocentowania.md`, `silnik-obliczeniowy.md`; nowe pola w `dane-podstawowe.md` i `walidacje.md`
 - zaokrąglenia do grosza (half-up) rat, odsetek, składek i prowizji w każdym wierszu, kapitał = rata − odsetki, ostatnia rata koryguje resztę — dziś brak zaokrągleń i suma wierszy ≠ wyświetlana suma; usunąć z `CLAUDE.md` wzmiankę o `round2()`
 - RRSO w wariancie ustawowym (harmonogram umowny bez nadpłat i docelowej raty) oraz osobna pozycja "Efektywny koszt Twojego scenariusza" uwzględniająca nadpłaty — dziś RRSO uwzględnia nadpłaty użytkownika
 - prowizja za wcześniejszą spłatę przy stopie zmiennej: tylko w pierwszych 36 miesiącach i nie więcej niż odsetki za 12 miesięcy od nadpłaconej kwoty (ustawa o kredycie hipotecznym); ostrzeżenie, gdy "Bank pobiera prowizję do" wykracza poza 36 miesięcy
-- testy referencyjne dla ACT/365 policzone ręcznie w arkuszu (tolerancja 0,01 zł na wiersz); wyniki dla `THIRTY_360` bez zmian
+- testy referencyjne silnika przeliczone na model ACT/365 — wartości policzone ręcznie w arkuszu (tolerancja 0,01 zł na wiersz); dotychczasowe wartości r/12 z testów referencyjnych nie są zachowywane
 
 ## Audyt 2026-09-28 — Etap 3: Persystencja pod publiczne wydania
 
-- `schemaVersion` w zapisanej kalkulacji i eksporcie oraz łańcuch migracji vN→vN+1 (`src/app/helpers/saved-calculation-migrations.helper.ts`) uruchamiany przy odczycie store'a i przy imporcie; migracja v1→v2 nadaje `id` i ustawia `THIRTY_360`, żeby istniejące kalkulacje nie zmieniły wyników
+- `schemaVersion` w zapisanej kalkulacji i eksporcie oraz łańcuch migracji vN→vN+1 (`src/app/helpers/saved-calculation-migrations.helper.ts`) uruchamiany przy odczycie store'a i przy imporcie; migracja v1→v2 uzupełnia pola dodane w Etapie 2 (dzień uruchomienia, dzień spłaty) wartościami domyślnymi
 - REGRESJA: `calculation.schema.json` nie jest używany w runtime (mimo odhaczonej wyżej pozycji o walidacji schematem), import sprawdza tylko `name`/`createdAt`/`data` — walidować import schematem (ajv), dialog `src/app/dialogs/import-validation` z listą niepoprawnych pól, rozróżnić "plik nie jest poprawnym JSON-em" od "brak rekordów"
 - `FormService.loadFromFile`/`loadFromSavedCalculation`: defensywne odczyty (dziś TypeError na niepoprawnym pliku), odbudowa FormArray z `emitEvent: false` i jedno `updateValueAndValidity()` na końcu (dziś przeliczenie przy każdym dodanym wierszu)
 - ustawienia: `ThemeService`, `DensityService` i `PixelHippoService` niezależnie czytają i scalają `settings.json` i przy pierwszym uruchomieniu nadpisują sobie zmiany — jeden serwis ładujący ustawienia raz i wspólna kolejka zapisów
-- aktualizacja `persystencja-kalkulacji.md` (wersjonowanie, migracje, kopia zapasowa; usunąć nieaktualne `data: unknown`, `id`, `note`) i `tauri.md` (zakres fs obejmuje też `.csv`, usunąć wzmiankę o chart.js)
+- aktualizacja `persystencja-kalkulacji.md` (wersjonowanie, migracje; usunąć nieaktualne `data: unknown`, `note`) i `tauri.md` (zakres fs obejmuje też `.csv`, usunąć wzmiankę o chart.js)
 
 ## Audyt 2026-09-28 — Etap 4: UX — błędy, bezpieczeństwo pracy, wprowadzanie danych
 
