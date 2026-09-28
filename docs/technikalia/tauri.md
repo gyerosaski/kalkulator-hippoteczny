@@ -21,6 +21,18 @@ Po `tauri:build` artefakty znajdziesz w `src-tauri/target/release/bundle/`:
 - `msi/Kalkulator Hippoteczny_<version>_x64_pl-PL.msi`
 - `nsis/Kalkulator Hippoteczny_<version>_x64-setup.exe`
 
+## Debugowanie frontendu z IDE
+
+W buildzie debug (`tauri:dev`) `run()` w `src-tauri/src/lib.rs` ustawia zmienną `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`, więc WebView2 wystawia Chrome DevTools Protocol na `localhost:9222`. W release (`tauri:build`) kod jest wycięty przez `#[cfg(debug_assertions)]` — instalator nie otwiera portu.
+
+IntelliJ (konfiguracje współdzielone w `.run/`):
+
+1. Uruchom `tauri dev` (lub `npm run tauri:dev`) i poczekaj na okno aplikacji.
+2. Uruchom w trybie Debug konfigurację **Tauri WebView2 (attach)** (typ „Attach to Node.js/Chrome”, port 9222).
+3. Breakpointy w `src/app/**/*.ts` działają dzięki source mapom z `ng serve`.
+
+Kontrola: `http://localhost:9222/json` powinien zwrócić cel z adresem `http://localhost:4200/`. Port musi być wolny — np. Chrome uruchomiony z `--remote-debugging-port=9222` zablokuje go.
+
 ## Persystencja kalkulacji i ustawień
 
 `@tauri-apps/plugin-store` trzyma dane w plikach JSON w katalogu danych aplikacji:
