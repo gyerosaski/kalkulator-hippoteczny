@@ -8,30 +8,20 @@
     <title [attr.id]="chartTitleId">{{ resolvedChartTitle() }}</title>
     <desc [attr.id]="chartDescriptionId">{{ resolvedChartDescription() }}</desc>
     <circle
-      [attr.cx]="c()"
-      [attr.cy]="c()"
-      [attr.r]="r()"
+      [attr.cx]="centerCoordinate()"
+      [attr.cy]="centerCoordinate()"
+      [attr.r]="ringCenterRadius()"
       fill="none"
       stroke="var(--track)"
       [attr.stroke-width]="thickness()"
     />
     @for (s of slices(); track s.slice.label) {
-      <circle
+      <path
         class="donut-slice"
         [class.donut-slice--active]="s.slice.label === activeLabel() || isAllActive()"
-        [attr.cx]="c()"
-        [attr.cy]="c()"
-        [attr.r]="r()"
-        fill="none"
-        [attr.stroke]="s.slice.color"
-        [attr.stroke-width]="
-          s.slice.label === activeLabel() || isAllActive()
-            ? thickness() + activeStrokeBoost
-            : thickness()
-        "
-        [attr.stroke-dasharray]="s.dasharray"
-        [attr.stroke-dashoffset]="s.offset"
-        [attr.transform]="'rotate(-90 ' + c() + ' ' + c() + ')'"
+        [attr.d]="s.path"
+        [style.d]="s.cssPath"
+        [attr.fill]="s.slice.color"
         (mouseenter)="sliceHover.emit(s.slice.label)"
         (mouseleave)="sliceHover.emit(null)"
       />

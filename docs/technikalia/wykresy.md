@@ -8,7 +8,9 @@ Opis funkcjonalny (typy wykresów, osie, serie, tooltipy, zachowania) żyje w `d
 - Wszystkie wykresy to **natywne SVG** w dedykowanych komponentach — bez zewnętrznych zależności
   typu Chart.js. Geometria liczona w `computed()` na podstawie danych wejściowych.
 - Donuty: generyczny `ui-donut` opakowany w `ui-donut-chart`. Dzieci legendy odsetek buduje
-  `InterestBreakdownService`.
+  `InterestBreakdownService`. Każdy wycinek to zamknięta ścieżka SVG sektora pierścienia (`<path>`
+  z dwoma łukami zewnętrznymi i dwoma wewnętrznymi) — krawędzie między wycinkami są odcinkami promieni.
+  Zmiany geometrii animuje przejście CSS właściwości `d` (`[style.d]` + `[attr.d]`).
 - Motyw: komponenty dziedziczą zmienne CSS palety i kolorów semantycznych — działają w trybie jasnym
   i ciemnym. Kolory grup: `--c-int` (odsetki), `--c-cost` (koszty), `--c-cap` (kapitał), `--c-over`
   (nadpłaty); neutralne: `--ink`, `--grid`, `--line`, `--line-2`, `--surface`, `--muted`, `--accent`.

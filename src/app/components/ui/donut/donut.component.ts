@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
-import { DonutSlice, LEGEND_TOTAL_ACTIVE } from '../../../model';
+import { DonutRenderedSlice, DonutSlice, LEGEND_TOTAL_ACTIVE } from '../../../model';
+import { buildDonutSectorPath } from '../../../helpers/donut-geometry.helper';
 
 let nextDonutId = 0;
 
@@ -44,20 +45,40 @@ export class DonutComponent {
 
   protected readonly isAllActive = computed(() => this.activeLabel() === LEGEND_TOTAL_ACTIVE);
 
-  // TODO: Meaningful variable names
-  r = computed(() => (this.size() - this.thickness() - this.activeStrokeBoost) / 2);
-  c = computed(() => this.size() / 2);
-  circ = computed(() => 2 * Math.PI * this.r());
+  /** Promień linii środkowej pierścienia — z zapasem na pogrubienie aktywnego wycinka. */
+  protected readonly ringCenterRadius = computed(
+    () => (this.size() - this.thickness() - this.activeStrokeBoost) / 2,
+  );
 
-  slices = computed(() => {
+  protected readonly centerCoordinate = computed(() => this.size() / 2);
+
+  protected readonly slices = computed<DonutRenderedSlice[]>(() => {
     const data = this.data();
     const total = data.reduce((sum, slice) => sum + slice.value, 0) || 1;
-    let accumulated = 0;
+    const center = this.centerCoordinate();
+    const ringCenterRadius = this.ringCenterRadius();
+    const halfThickness = this.thickness() / 2;
+    const activeLabel = this.activeLabel();
+    const isAllActive = this.isAllActive();
+
+    let accumulatedFraction = 0;
     return data.map((slice) => {
-      const length = (slice.value / total) * this.circ();
-      const out = { slice, dasharray: `${length} ${this.circ() - length}`, offset: -accumulated };
-      accumulated += length;
-      return out;
+      const startFraction = accumulatedFraction;
+      const endFraction = startFraction + slice.value / total;
+      accumulatedFraction = endFraction;
+
+      const isActive = slice.label === activeLabel || isAllActive;
+      const radiusBoost = isActive ? this.activeStrokeBoost / 2 : 0;
+      const path = buildDonutSectorPath({
+        centerX: center,
+        centerY: center,
+        innerRadius: Math.max(0, ringCenterRadius - halfThickness - radiusBoost),
+        outerRadius: ringCenterRadius + halfThickness + radiusBoost,
+        startFraction,
+        endFraction,
+      });
+
+      return { slice, path, cssPath: `path('${path}')` };
     });
   });
 }

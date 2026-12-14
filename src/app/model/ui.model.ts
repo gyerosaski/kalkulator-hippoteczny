@@ -17,6 +17,25 @@ export interface DonutSlice {
   color: string;
 }
 
+/** Parametry geometrii pojedynczego wycinka pierścienia donuta. */
+export interface DonutSectorPathParameters {
+  centerX: number;
+  centerY: number;
+  innerRadius: number;
+  outerRadius: number;
+  /** Początek wycinka jako ułamek pełnego okręgu (0 = godzina 12, kierunek zgodny z ruchem wskazówek zegara). */
+  startFraction: number;
+  /** Koniec wycinka jako ułamek pełnego okręgu. */
+  endFraction: number;
+}
+
+/** Wycinek donuta gotowy do renderowania jako ścieżka SVG. */
+export interface DonutRenderedSlice {
+  slice: DonutSlice;
+  path: string;
+  cssPath: string;
+}
+
 export interface ChartSlice extends DonutSlice {
   variant: ColorCodeArea;
   children?: ChartSlice[]; // pod-składowe slice'a (sumują się do value rodzica); rozwijane w legendzie i na donucie

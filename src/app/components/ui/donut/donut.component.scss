@@ -9,10 +9,7 @@
 
 .donut-slice {
   cursor: pointer;
-  transition:
-    stroke-dasharray var(--duration-slower) var(--ease-standard),
-    stroke-dashoffset var(--duration-slower) var(--ease-standard),
-    stroke-width var(--duration-base) ease;
+  transition: d var(--duration-slower) var(--ease-standard);
 }
 
 .donut-value {
