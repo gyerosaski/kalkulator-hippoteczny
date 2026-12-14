@@ -72,18 +72,19 @@ Te same zmienne zasilają donuty, legendy i wykresy (zob. `docs/technikalia/wykr
 
 ### Typografia
 
-| Grupa         | Tokeny                                                                                                                                                                       |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rodziny       | `--font-sans` (Inter Tight), `--font-display` (Söhne — wariant `data-font='fraunces'`), `--font-mono` (IBM Plex Mono, cyfry tabelaryczne)                                    |
-| Rozmiary      | `--text-xs` (10px), `--text-sm` (12px), `--text-base` (14px), `--text-lg` (16px), `--text-xl` (20px)                                                                         |
-| Wagi          | `--font-weight-regular` (400), `--font-weight-medium` (500), `--font-weight-semibold` (600), `--font-weight-bold` (700)                                                      |
-| Interlinia    | `--leading-tight` (1.1), `--leading-base` (1.45), `--leading-relaxed` (1.5)                                                                                                  |
-| Światło liter | `--tracking-tighter` (−0.02em), `--tracking-tight` (−0.01em), `--tracking-normal` (0), `--tracking-wide` (0.02em), `--tracking-wider` (0.04em), `--tracking-widest` (0.08em) |
+| Grupa         | Tokeny                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rodziny       | `--font-sans` (Inter Tight), `--font-display` (Söhne — wariant `data-font='fraunces'`), `--font-mono` (IBM Plex Mono, cyfry tabelaryczne)                                                                                            |
+| Rozmiary      | `--text-xs` (0.625rem = 10px), `--text-sm` (0.75rem = 12px), `--text-base` (0.875rem = 14px), `--text-lg` (1rem = 16px), `--text-xl` (1.25rem = 20px) — wszystkie w `rem`, aby respektować ustawienie rozmiaru czcionki przeglądarki |
+| Wagi          | `--font-weight-regular` (400), `--font-weight-medium` (500), `--font-weight-semibold` (600), `--font-weight-bold` (700)                                                                                                              |
+| Interlinia    | `--leading-tight` (1.1), `--leading-base` (1.45), `--leading-relaxed` (1.5)                                                                                                                                                          |
+| Światło liter | `--tracking-tighter` (−0.02em), `--tracking-tight` (−0.01em), `--tracking-normal` (0), `--tracking-wide` (0.02em), `--tracking-wider` (0.04em), `--tracking-widest` (0.08em)                                                         |
 
 Skala rozmiarów to 5 tokenów (mikro-etykiety → drobny tekst → domyślny tekst UI
-→ nagłówki sekcji → duże liczby KPI). Bazowa typografia `body` pozostaje
-literałem — element `body` jest przodkiem `.app`, w którym zdefiniowane są
-tokeny, więc nie może ich odczytać.
+→ nagłówki sekcji → duże liczby KPI), wyrażonych w `rem`. Bazowa typografia `body`
+to literał `0.875rem` — element `body` jest przodkiem `.app`, w którym zdefiniowane są
+tokeny, więc nie może ich odczytać; wartości literałowe w komponentach również zapisujemy
+w `rem`.
 
 ### Odstępy i rozmiary
 
@@ -148,8 +149,8 @@ Enum `Theme` (`src/app/model/ui.model.ts:97`): `LIGHT` / `DARK` / `OCHRA`.
 
 | Motyw  | `data-theme`      | Charakter                                         | Co nadpisuje                                                                                                                                                                      |
 | ------ | ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jasny  | _(brak atrybutu)_ | bazowy, ciepła biel                               | blok bazowy `.app` — wartości domyślne tokenów                                                                                                                                    |
-| Ciemny | `dark`            | chłodny ciemny                                    | powierzchnie, tekst, linie, cienie, palety akcentu + `.btn--primary:hover` (blok `.app[data-theme='dark']`)                                                                       |
+| Jasny  | _(brak atrybutu)_ | bazowy, ciepła biel                               | blok bazowy `.app` — wartości domyślne tokenów, `color-scheme: light`                                                                                                             |
+| Ciemny | `dark`            | chłodny ciemny                                    | powierzchnie, tekst, linie, cienie, palety akcentu, `color-scheme: dark` + `.btn--primary:hover` (blok `.app[data-theme='dark']`)                                                 |
 | Ochra  | `ochra`           | ciepły wariant ciemny (ugier / oliwka / terakota) | powierzchnie i akcenty na stałych hex, przemapowane kolory semantyczne, `color-scheme: dark`, nadpisania `.btn--primary` oraz `.tbl-row--month` (blok `.app[data-theme='ochra']`) |
 
 ### Gęstość interfejsu
@@ -205,18 +206,18 @@ Wszystkie komponenty są `standalone` + `OnPush`. Kontrolki formularzowe oznaczo
 | `ui-color-code-marker`      | znacznik barwy semantycznej grupy                                                                                                                                                                                                                              | `variant: ColorCodeArea`                                                                                                                      |
 | `ui-divider`                | separator poziomy (linia przerywana lub ciągła)                                                                                                                                                                                                                | `variant: DividerVariant` (`DASHED`/`SOLID`, domyślnie `DASHED`)                                                                              |
 | `ui-subsection`             | numerowana podsekcja zwijana                                                                                                                                                                                                                                   | `num`, `title`, `open`, `@openChange`, `context: ColorCodeArea \| null`                                                                       |
-| `ui-donut`                  | generyczny wykres pierścieniowy (SVG)                                                                                                                                                                                                                          | `data: DonutSlice[]`, `size`, `thickness`, `centerLabel`, `centerValue`, `activeLabel`, `@sliceHover`                                         |
-| `ui-dropdown`               | menu rozwijane (akcje)                                                                                                                                                                                                                                         | `options`, `labels`, `disabled`, `placement: DropdownPlacement`, `@optionSelected`                                                            |
+| `ui-donut`                  | generyczny wykres pierścieniowy (SVG, `role="img"` z `<title>`/`<desc>`)                                                                                                                                                                                       | `data: DonutSlice[]`, `size`, `thickness`, `centerLabel`, `centerValue`, `activeLabel`, `chartTitle`, `chartDescription`, `@sliceHover`       |
+| `ui-dropdown`               | menu rozwijane (akcje); trigger z `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`                                                                                                                                                                     | `options`, `labels`, `disabled`, `placement: DropdownPlacement`, `@optionSelected`                                                            |
 | `ui-field`                  | opakowanie pola: etykieta + numer + hint + opcjonalna podpowiedź (`ui-info-tip`)                                                                                                                                                                               | `label`, `num`, `hint`, `inputId`, `help`                                                                                                     |
-| `ui-foldable-section`       | zwijana sekcja formularza (z opcją włącz/wyłącz)                                                                                                                                                                                                               | `title`, `num`, `badge`, `defaultOpen`, `toggleable`, `enabled`, `sectionId: FormSectionId \| null`, `@enabledChange`                         |
+| `ui-foldable-section`       | zwijana sekcja formularza (z opcją włącz/wyłącz); nagłówek ma `aria-expanded`/`aria-controls`, zwinięta treść jest `inert`                                                                                                                                     | `title`, `num`, `badge`, `defaultOpen`, `toggleable`, `enabled`, `sectionId: FormSectionId \| null`, `@enabledChange`                         |
 | `ui-legend`                 | legenda wykresu (pozycje + suma + stopka); wartości i etykiety rozwijające są przyciskami                                                                                                                                                                      | `slices: ChartSlice[]`, `legendId`, `totalLabel`, `footerLabel`, `footerValue`, `footerValueText`, `footerHelp`, `activeLabel`, `@sliceHover` |
 | `ui-section`                | powłoka sekcji: nagłówek (nadtytuł + tytuł + slot akcji) nad treścią, pudełko z obramowaniem                                                                                                                                                                   | `tag`, `heading`, slot `[slot=actions]`, treść przez `ng-content`                                                                             |
-| `ui-month-picker` **(CVA)** | wybór miesiąca (`YYYY-MM`)                                                                                                                                                                                                                                     | `inputId`, `ariaLabel`, `showShortcuts`, `@valueChange`                                                                                       |
+| `ui-month-picker` **(CVA)** | wybór miesiąca (`YYYY-MM`); ikona kalendarza to przycisk otwierający dialog (`aria-label`)                                                                                                                                                                     | `inputId`, `ariaLabel`, `showShortcuts`, `@valueChange`                                                                                       |
 | `ui-number-input` **(CVA)** | pole liczbowe z sufiksem i formatowaniem; parser polskiego formatu (`parsePolishNumber`), tekst niebędący liczbą → stan błędu bez zmiany wartości, puste pole nie zeruje wartości, strzałki ↑/↓ zmieniają wartość o `step` (Shift ×10) w granicach `min`/`max` | `value`, `inputId`, `ariaLabel`, `suffix`, `hint`, `decimals`, `step`, `min`, `max`, `@valueChange`                                           |
-| `ui-segmented` **(CVA)**    | przełącznik segmentowy (2–3 opcje)                                                                                                                                                                                                                             | `options`, `labels`, `compact`                                                                                                                |
+| `ui-segmented` **(CVA)**    | przełącznik segmentowy (2–3 opcje); `role="radiogroup"` + `role="radio"`, nawigacja strzałkami/Home/End, roving `tabindex`                                                                                                                                     | `options`, `labels`, `compact`, `ariaLabel`                                                                                                   |
 | `ui-select` **(CVA)**       | lista wyboru                                                                                                                                                                                                                                                   | `options`, `labels`, `inputId`, `@valueChange`                                                                                                |
-| `ui-switch` **(CVA)**       | przełącznik włącz/wyłącz (CVA lub dwukierunkowe `[(checked)]`; używany m.in. przez `ui-foldable-section`)                                                                                                                                                      | `label`, `checked` (model)                                                                                                                    |
-| `ui-toast`                  | host powiadomienia toast; opcjonalna akcja (np. „Cofnij”), błędy nie znikają same i mają przycisk zamknięcia                                                                                                                                                   | — (sterowany `ToastService`: `show(message, variant, action?)`, `dismiss()`, `runAction()`)                                                   |
+| `ui-switch` **(CVA)**       | przełącznik włącz/wyłącz (CVA lub dwukierunkowe `[(checked)]`; używany m.in. przez `ui-foldable-section`); natywny checkbox ukryty wizualnie, dostępny z klawiatury i czytników (`ariaLabel`)                                                                  | `label`, `ariaLabel`, `checked` (model)                                                                                                       |
+| `ui-toast`                  | host powiadomienia toast; trwały kontener live-region (`role="status"`/`alert`, `aria-live`) z warunkową treścią — opcjonalna akcja (np. „Cofnij”), błędy nie znikają same i mają przycisk zamknięcia                                                          | — (sterowany `ToastService`: `show(message, variant, action?)`, `dismiss()`, `runAction()`)                                                   |
 | `ui-topbar`                 | górny pasek aplikacji                                                                                                                                                                                                                                          | —                                                                                                                                             |
 | `ui-pixel-hippo`            | dekoracyjny logotyp (pixel-art); opcjonalny — renderowany warunkowo wg ustawienia aplikacji                                                                                                                                                                    | —                                                                                                                                             |
 
@@ -249,6 +250,8 @@ poniżej skrótowy przegląd grup:
   (domyślny slot + slot `head` do nadpisania nagłówka). Imperatywne API oparte na obietnicy
   (`open()` → Promise rozwiązywany przy zamknięciu) hermetyzuje klasa bazowa `AbstractDialog<TResult>`
   (`beginInteraction`/`closeWith`/`dismiss`/`handleClosed`), po której dziedziczą komponenty dialogów.
+  Powłoka wiąże `<dialog>` z tytułem przez `aria-labelledby`, a po `showModal()` ustawia fokus (i zaznacza
+  tekst) na pierwszym elemencie z atrybutem `data-autofocus` (pola nazwy w dialogach zapisu i zmiany nazwy).
   Klasy CSS: `.dialog-head` / `-tag` (+ `--danger`) / `-title` / `-close` / `-hint` oraz wspólne
   `.dialog-body` / `.dialog-text` / `.dialog-actions` (+ `.dialog--danger .btn--danger`) są globalne, bo treść
   projektowana z komponentów-funkcji jest poza enkapsulacją stylów `ui-dialog`; sam `dialog{}`
@@ -266,6 +269,26 @@ poniżej skrótowy przegląd grup:
   „Data uruchomienia kredytu” i „Początek spłat kapitału”, które skrótów nie pokazują.
 - **Typografia / pomocnicze:** `.mono` (cyfry tabelaryczne, IBM Plex Mono),
   `.muted`, `.small`.
+
+## Dostępność i motywy
+
+- **Dostępność z klawiatury:** przełącznik sekcji (`ui-switch`) używa wizualnie ukrytego checkboxa
+  z widocznym pierścieniem fokusu; zwinięte sekcje (`ui-foldable-section`) mają `inert`, dzięki czemu ich
+  pola nie przyjmują fokusu; nagłówki sekcji, podsekcji i menu rozwijanych eksponują `aria-expanded`
+  (i `aria-controls`), a topbar aktywną zakładkę oznacza `aria-current="page"`.
+- **Dialogi:** `ui-dialog` ma `aria-labelledby` wskazujące tytułowy nagłówek; `data-autofocus` wyznacza
+  pole, które otrzymuje fokus i zaznaczenie po otwarciu. Dialog zamyka się przez Esc, przycisk zamknięcia
+  lub akcję formularza — kliknięcie tła nie zamyka okna.
+- **Ikony interaktywne:** ikona kalendarza w `ui-month-picker` jest przyciskiem (`<button>`).
+- **Wykresy:** `role="img"` + `<title>`/`<desc>` (szczegóły w `docs/technikalia/wykresy.md`).
+- **Kontrast:** `--muted` spełnia WCAG AA (≥ 4,5:1) względem powierzchni we wszystkich motywach
+  (jasny: `oklch(52% 0.014 250)`, ciemny: `oklch(62% 0.01 250)`, ochra: `#b09a76`).
+- **`color-scheme`:** motyw jasny deklaruje `light`, ciemny i ochra `dark` — natywne kontrolki
+  (paski przewijania, pickery) dostosowują się do motywu.
+- **Ograniczony ruch:** globalny blok `@media (prefers-reduced-motion: reduce)` w `src/styles.scss`
+  skraca animacje i przejścia do minimum oraz wyłącza płynne przewijanie.
+- **Toast:** komponent `ui-toast` renderuje trwały kontener live-region niezależnie od obecności
+  powiadomienia, a treść pojawia się w nim dynamicznie — czytnik ekranu ogłasza komunikat.
 
 ## Responsywność (RWD)
 

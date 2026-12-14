@@ -34,6 +34,9 @@ ui-card {
 .rate-higher {
   color: var(--c-int);
 }
+.rate-direction {
+  font-weight: var(--font-weight-semibold);
+}
 
 /* Rotacja chevrona wiersza roku — bazowe style .sec-chev są globalne */
 .tbl-row--year.is-open .sec-chev {

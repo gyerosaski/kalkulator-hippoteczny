@@ -40,8 +40,10 @@
     </div>
     @for (year of yearlyGroups()!; track year.year) {
       <button
+        type="button"
         class="tbl-row tbl-row--year"
         [class.is-open]="expandedYear() === year.year"
+        [attr.aria-expanded]="expandedYear() === year.year"
         (click)="toggle(year.year)"
       >
         <div class="cell-year">
@@ -101,6 +103,13 @@
                   [class.rate-lower]="row.interestRate < prevRate"
                   [class.rate-higher]="row.interestRate > prevRate"
                 >
+                  @if (row.interestRate < prevRate) {
+                    <span class="rate-direction" aria-hidden="true">↓</span>
+                    <span class="sr-only">spadek względem poprzedniego miesiąca: </span>
+                  } @else if (row.interestRate > prevRate) {
+                    <span class="rate-direction" aria-hidden="true">↑</span>
+                    <span class="sr-only">wzrost względem poprzedniego miesiąca: </span>
+                  }
                   {{ row.interestRate | formatRate }}
                 </div>
               }

@@ -13,6 +13,18 @@ Opis funkcjonalny (typy wykresów, osie, serie, tooltipy, zachowania) żyje w `d
   i ciemnym. Kolory grup: `--c-int` (odsetki), `--c-cost` (koszty), `--c-cap` (kapitał), `--c-over`
   (nadpłaty); neutralne: `--ink`, `--grid`, `--line`, `--line-2`, `--surface`, `--muted`, `--accent`.
 
+## Dostępność wykresów
+
+- Każdy wykres SVG ma `role="img"` oraz `aria-labelledby` wskazujące na `<title>` i `<desc>`.
+  Donut (`ui-donut`) ma opcjonalne wejścia `chartTitle`/`chartDescription`; domyślnie tytuł pochodzi
+  z etykiety środka, a opis z listy segmentów. Wykresy trendu i oprocentowania budują opis w `computed()`
+  (zakres lat, wybrany rok, poziomy oprocentowania).
+- Kolumny roczne wykresu trendu (`<g class="trend-chart-bar-group">`) mają `role="button"`, `tabindex="0"`,
+  `aria-pressed`, `aria-label` oraz obsługę Enter/Spacji; mają też widoczny styl `:focus-visible`.
+- W `ui-legend` rozwijanie pozycji i kopiowanie wartości to natywne przyciski (`aria-expanded`, `title`).
+- Harmonogram: kierunek zmiany stopy jest sygnalizowany strzałką (ukrytą dla czytników `aria-hidden`)
+  i tekstem `.sr-only` dla czytników ekranu.
+
 ## Donuty „Struktura …”
 
 - Komponenty Kalkulatora: `ResultsDonutChartTotalComponent` (struktura wszystkich płatności),

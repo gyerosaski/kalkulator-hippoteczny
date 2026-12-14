@@ -81,6 +81,8 @@ function formatAxisAmount(value: number): string {
   return `${AXIS_AMOUNT_FORMATTER.format(value)} zł`;
 }
 
+let nextTrendChartId = 0;
+
 @Component({
   selector: 'app-results-trend-chart',
   standalone: true,
@@ -107,6 +109,22 @@ export class ResultsTrendChartComponent {
   protected readonly DividerVariant = DividerVariant;
   protected readonly LegendId = LegendId;
   protected readonly activeLabel = signal<string | null>(null);
+  protected readonly chartTitleId = `trend-chart-title-${++nextTrendChartId}`;
+  protected readonly chartDescriptionId = `trend-chart-desc-${nextTrendChartId}`;
+
+  protected readonly chartDescription = computed(() => {
+    const geometry = this.geometry();
+    if (!geometry || geometry.bars.length === 0) return 'Brak danych do wyświetlenia.';
+    const firstYear = geometry.bars[0].year;
+    const lastYear = geometry.bars[geometry.bars.length - 1].year;
+    const selectedYear = this.selectedYear();
+    const selectedSuffix = selectedYear ? ` Wybrany rok: ${selectedYear.year}.` : '';
+    return `Wykres rocznych płatności (kapitał, odsetki, koszty okołokredytowe, nadpłaty) oraz salda kredytu w latach ${firstYear}–${lastYear}.${selectedSuffix}`;
+  });
+
+  protected yearBarLabel(bar: TrendBarColumn): string {
+    return `Rok ${bar.year}, suma płatności ${formatAxisAmount(bar.totalSum)}, saldo na koniec roku ${formatAxisAmount(bar.endingBalance)}`;
+  }
 
   private readonly overheadCostBreakdownService = inject(OverheadCostBreakdownService);
   private readonly uiStateService = inject(UiStateService);

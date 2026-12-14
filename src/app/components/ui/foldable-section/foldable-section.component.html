@@ -5,7 +5,14 @@
   [class.sec--animate]="isAnimatable()"
 >
   <div class="sec-head-wrap">
-    <button class="sec-head" (click)="toggleOpen()" [disabled]="isOff()">
+    <button
+      type="button"
+      class="sec-head"
+      [attr.aria-expanded]="open() && !isOff()"
+      [attr.aria-controls]="bodyId"
+      (click)="toggleOpen()"
+      [disabled]="isOff()"
+    >
       <span class="sec-chev">
         <icon-chevron-right />
       </span>
@@ -22,6 +29,7 @@
         [checked]="enabled()"
         (checkedChange)="enabledChange.emit($event)"
         [label]="enabled() ? 'wł.' : 'wył.'"
+        [ariaLabel]="title()"
         [title]="enabled() ? 'Wyłącz sekcję' : 'Włącz sekcję'"
         (click)="$event.stopPropagation()"
       />
@@ -29,6 +37,8 @@
   </div>
   <div
     class="sec-body"
+    [attr.id]="bodyId"
+    [attr.inert]="open() && !isOff() ? null : ''"
     [class.sec-body--open]="open() && !isOff()"
     [class.sec-body--animate]="isAnimatable()"
   >

@@ -8,8 +8,12 @@
       class="rate-chart-svg"
       [attr.viewBox]="'0 0 ' + geometry.width + ' ' + geometry.height"
       preserveAspectRatio="xMidYMid meet"
+      role="img"
+      [attr.aria-labelledby]="chartTitleId + ' ' + chartDescriptionId"
       (mouseleave)="setHoveredIndex(null)"
     >
+      <title [attr.id]="chartTitleId">Oprocentowanie w czasie</title>
+      <desc [attr.id]="chartDescriptionId">{{ chartDescription() }}</desc>
       @for (tick of geometry.yTicks; track tick.value) {
         <line
           class="rate-chart-grid"

@@ -15,35 +15,52 @@
       </div>
     </div>
   </div>
-  <nav class="tabs">
+  <nav class="tabs" aria-label="Główna nawigacja">
     <span
       class="tab-indicator"
       [class.is-visible]="isIndicatorVisible()"
       [style.left]="indicatorStyle().left"
       [style.width]="indicatorStyle().width"
     ></span>
-    <button class="tab" #tabBtn [class.is-on]="isCalculatorTab()" (click)="navigateToCalculator()">
+    <button
+      type="button"
+      class="tab"
+      #tabBtn
+      [class.is-on]="isCalculatorTab()"
+      [attr.aria-current]="isCalculatorTab() ? 'page' : null"
+      (click)="navigateToCalculator()"
+    >
       Kalkulator
     </button>
     <button
+      type="button"
       class="tab"
       #tabBtn
       [class.is-on]="isCalculatorManagerTab()"
+      [attr.aria-current]="isCalculatorManagerTab() ? 'page' : null"
       (click)="navigateToCalculatorManager()"
     >
       Twoje kalkulacje
     </button>
     <button
+      type="button"
       class="tab"
       #tabBtn
       [class.is-on]="isCalculationsCompareTab()"
+      [attr.aria-current]="isCalculationsCompareTab() ? 'page' : null"
       (click)="navigateToCalculationsCompare()"
     >
       Porównanie ofert
     </button>
   </nav>
   <div class="topbar-actions">
-    <button class="ico-btn" type="button" (click)="settingsDialog().open()" title="Ustawienia">
+    <button
+      class="ico-btn"
+      type="button"
+      (click)="settingsDialog().open()"
+      title="Ustawienia"
+      aria-label="Ustawienia"
+    >
       <icon-settings />
     </button>
   </div>

@@ -1,6 +1,7 @@
 <label class="sec-switch" [class.is-disabled]="disabled()">
   <input
     type="checkbox"
+    [attr.aria-label]="ariaLabel() || null"
     [checked]="checked()"
     [disabled]="disabled()"
     (change)="toggle($any($event.target).checked)"

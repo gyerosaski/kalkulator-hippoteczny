@@ -26,6 +26,8 @@ function sign(value: number): string {
   return value > 0 ? '+' : value < 0 ? '−' : '';
 }
 
+let nextComparisonTrendChartId = 0;
+
 @Component({
   selector: 'app-comparison-trend-chart',
   standalone: true,
@@ -38,7 +40,14 @@ export class ComparisonTrendChartComponent {
   readonly seriesA = input.required<ComparisonTrendSeries>();
   readonly seriesB = input.required<ComparisonTrendSeries>();
 
+  protected readonly chartTitleId = `comparison-trend-title-${++nextComparisonTrendChartId}`;
+  protected readonly chartDescriptionId = `comparison-trend-desc-${nextComparisonTrendChartId}`;
   protected readonly hoveredColumnIndex = signal<number | null>(null);
+
+  protected readonly chartDescription = computed<string>(
+    () =>
+      `Porównanie salda pozostałego do spłaty w czasie dla ofert: A — ${this.seriesA().name}, B — ${this.seriesB().name}.`,
+  );
 
   protected readonly chartTitle = computed<string>(() => {
     const geometry = this.geometry();

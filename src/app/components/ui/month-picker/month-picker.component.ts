@@ -24,6 +24,7 @@ import { MonthPickerDialogComponent } from '../../../dialogs/month-picker/month-
     },
   ],
   templateUrl: './month-picker.component.html',
+  styleUrl: './month-picker.component.scss',
 })
 export class MonthPickerComponent implements ControlValueAccessor {
   valueChange = output<string>();

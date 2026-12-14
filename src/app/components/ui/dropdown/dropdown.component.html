@@ -4,6 +4,9 @@
     class="btn btn--ghost btn--mini"
     [class.is-on]="open()"
     [disabled]="disabled()"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? menuId : null"
     (click)="toggle($event)"
   >
     <ng-content />
@@ -13,6 +16,7 @@
   @if (open()) {
     <div
       class="dropdown-menu"
+      [attr.id]="menuId"
       [class.dropdown-menu--up]="placement() === DropdownPlacement.UP"
       role="menu"
     >

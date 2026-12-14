@@ -42,7 +42,11 @@
       class="trend-chart-svg"
       [attr.viewBox]="'0 0 ' + geometry.width + ' ' + geometry.height"
       preserveAspectRatio="xMidYMid meet"
+      role="img"
+      [attr.aria-labelledby]="chartTitleId + ' ' + chartDescriptionId"
     >
+      <title [attr.id]="chartTitleId">Roczne składowe płatności</title>
+      <desc [attr.id]="chartDescriptionId">{{ chartDescription() }}</desc>
       @for (tick of geometry.balanceTicks; track tick.value) {
         <line
           class="trend-chart-grid"
@@ -106,8 +110,14 @@
       @for (bar of geometry.bars; track bar.year; let yearIndex = $index) {
         <g
           class="trend-chart-bar-group"
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="selectedYearIndex() === yearIndex"
+          [attr.aria-label]="yearBarLabel(bar)"
           [class.is-selected]="selectedYearIndex() === yearIndex"
           (click)="selectYear(yearIndex)"
+          (keydown.enter)="selectYear(yearIndex)"
+          (keydown.space)="selectYear(yearIndex); $event.preventDefault()"
         >
           <rect
             class="trend-chart-hover-target"

@@ -15,6 +15,8 @@ import { FormSectionId } from '../../../model';
 import { UiStateService } from '../../../services/ui-state/ui-state.service';
 import { formSectionAnchorId } from '../../../helpers/form-navigation.helper';
 
+let nextFoldableSectionId = 0;
+
 @Component({
   selector: 'ui-foldable-section',
   standalone: true,
@@ -27,6 +29,8 @@ import { formSectionAnchorId } from '../../../helpers/form-navigation.helper';
 })
 export class FoldableSectionComponent {
   private readonly uiStateService = inject(UiStateService);
+
+  protected readonly bodyId = `sec-body-${++nextFoldableSectionId}`;
 
   title = input.required<string>();
   num = input<string>('');

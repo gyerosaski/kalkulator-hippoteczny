@@ -7,7 +7,7 @@ import { DialogComponent } from './dialog.component';
  *
  * Hermetyzuje powtarzalny szkielet: otwarcie modala, przechowanie funkcji rozwiązującej obietnicę
  * oraz domyślnego wyniku, a następnie rozwiązanie obietnicy w momencie zamknięcia okna (również
- * przez Esc lub kliknięcie tła). Konkretny dialog dostarcza referencję do powłoki `ui-dialog`
+ * przez Esc). Konkretny dialog dostarcza referencję do powłoki `ui-dialog`
  * (przez `viewChild`) i własną publiczną metodę `open(...)`, która ustawia stan i wywołuje
  * `beginInteraction(...)`.
  *

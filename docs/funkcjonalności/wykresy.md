@@ -106,7 +106,13 @@ Na słupki **nakładana jest linia „Pozostało do spłaty”** (kolor neutraln
   roku) i nie zmienia się wraz z wartościami.
 - Każda pozycja ma kwadratową próbkę koloru (segment) lub miniaturkę linii z punktem (saldo).
 
-#### 5.3.6. Tooltip
+#### 5.3.6. Wybór roku i dostępność
+
+Rok można wybrać kliknięciem słupka albo fokusując go z klawiatury (Tab) i zatwierdzając Enterem lub
+spacją; ponowne wybranie tego samego roku odznacza go. Każdy słupek ma opis słowny (rok, suma płatności,
+saldo na koniec roku). Wykres udostępnia też tytuł i opis dla czytników ekranu.
+
+#### 5.3.7. Tooltip
 
 Najechanie na rok pokazuje pop-over z:
 
@@ -118,6 +124,10 @@ Najechanie na rok pokazuje pop-over z:
 - stopką: „Saldo na koniec roku” = wartość punktu linii.
 
 ### 5.4. „Zmiana oprocentowania w czasie” (wykres warunkowy)
+
+Donuty oraz wykresy trendu i oprocentowania mają rolę obrazu z tytułem i słownym opisem danych dla
+czytników ekranu. W legendzie donutów rozwijanie składników oraz kopiowanie kwot są realizowane
+przyciskami dostępnymi z klawiatury.
 
 Wykres prezentowany **wyłącznie** wtedy, gdy w symulacji występuje co najmniej jedna okoliczność
 zmieniająca efektywne oprocentowanie w trakcie spłaty:

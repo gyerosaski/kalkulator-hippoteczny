@@ -21,12 +21,13 @@ $breakpoint-phone: 600px; // siatki pól i donuty w jednej kolumnie, karty zamia
    `@include design-tokens`. */
 @mixin design-tokens {
   .app {
+    color-scheme: light;
     --bg: oklch(98% 0.012 95);
     --surface: oklch(99.5% 0.006 95);
     --surface-2: oklch(96.5% 0.014 95);
     --ink: oklch(24% 0.018 250);
     --ink-2: oklch(45% 0.018 250);
-    --muted: oklch(60% 0.014 250);
+    --muted: oklch(52% 0.014 250);
     --line: oklch(91% 0.012 95);
     --line-2: oklch(86% 0.014 95);
     --grid: oklch(90% 0.012 95);
@@ -98,11 +99,11 @@ $breakpoint-phone: 600px; // siatki pól i donuty w jednej kolumnie, karty zamia
     --font-display: 'Söhne', 'Inter Tight', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-    --text-xs: 10px;
-    --text-sm: 12px;
-    --text-base: 14px;
-    --text-lg: 16px;
-    --text-xl: 20px;
+    --text-xs: 0.625rem;
+    --text-sm: 0.75rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.25rem;
 
     --font-weight-regular: 400;
     --font-weight-medium: 500;
@@ -233,13 +234,14 @@ $breakpoint-phone: 600px; // siatki pól i donuty w jednej kolumnie, karty zamia
   }
 
   .app[data-theme='dark'] {
+    color-scheme: dark;
     --bg: oklch(13% 0.01 250);
     --surface: oklch(17% 0.012 250);
     --surface-2: oklch(21% 0.014 250);
     --surface-stripe: oklch(15% 0.01 250);
     --ink: oklch(93% 0.006 95);
     --ink-2: oklch(68% 0.01 250);
-    --muted: oklch(48% 0.01 250);
+    --muted: oklch(62% 0.01 250);
     --line: oklch(25% 0.012 250);
     --line-2: oklch(30% 0.014 250);
     --grid: oklch(23% 0.012 250);
@@ -285,7 +287,7 @@ $breakpoint-phone: 600px; // siatki pól i donuty w jednej kolumnie, karty zamia
     --surface-stripe: #211a14;
     --ink: #e6cfa8;
     --ink-2: #cbb084;
-    --muted: #9b8665;
+    --muted: #b09a76;
     --line: #3a2d22;
     --line-2: #4a3a2e;
     --grid: #332820;

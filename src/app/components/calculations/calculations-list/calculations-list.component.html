@@ -34,7 +34,7 @@
       </ui-empty-state>
     }
   } @else {
-    @for (calculation of calculations(); track calculation.name) {
+    @for (calculation of calculations(); track calculation.name; let rowIndex = $index) {
       <div
         class="table-data-row"
         [class.table-data-row--active]="calculation.name === activeCalculationName()"
@@ -146,25 +146,36 @@
 
         <!-- Akcje -->
         <div class="cell cell--actions">
-          <button class="action-btn action-btn--load" (click)="loadRequested.emit(calculation)">
+          <button
+            type="button"
+            class="action-btn action-btn--load"
+            (click)="loadRequested.emit(calculation)"
+          >
             <icon-arrow-right />
             Wczytaj
           </button>
           <div class="actions-menu-wrap">
             <button
+              type="button"
               class="action-btn action-btn--ghost"
               [class.is-on]="openMenuName() === calculation.name"
               (click)="toggleMenu($event, calculation.name)"
               aria-label="Więcej akcji"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="openMenuName() === calculation.name"
+              [attr.aria-controls]="
+                openMenuName() === calculation.name ? 'calculation-menu-' + rowIndex : null
+              "
             >
               <icon-dots />
             </button>
             @if (openMenuName() === calculation.name) {
-              <div class="actions-menu" role="menu">
+              <div class="actions-menu" role="menu" [attr.id]="'calculation-menu-' + rowIndex">
                 @if (
                   calculation.name === activeCalculationName() && isLoadedCalculationModified()
                 ) {
                   <button
+                    type="button"
                     class="menu-item"
                     (click)="saveChanges.emit(calculation); openMenuName.set(null)"
                   >
@@ -173,15 +184,24 @@
                   </button>
                   <div class="menu-separator"></div>
                 }
-                <button class="menu-item" (click)="rename.emit(calculation)">
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="rename.emit(calculation); openMenuName.set(null)"
+                >
                   <icon-edit />
                   Zmień nazwę
                 </button>
-                <button class="menu-item" (click)="duplicate.emit(calculation)">
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="duplicate.emit(calculation); openMenuName.set(null)"
+                >
                   <icon-duplicate />
                   Duplikuj
                 </button>
                 <button
+                  type="button"
                   class="menu-item"
                   (click)="exportRequested.emit(calculation); openMenuName.set(null)"
                 >
@@ -189,7 +209,11 @@
                   Eksportuj
                 </button>
                 <div class="menu-separator"></div>
-                <button class="menu-item menu-item--danger" (click)="delete.emit(calculation)">
+                <button
+                  type="button"
+                  class="menu-item menu-item--danger"
+                  (click)="delete.emit(calculation); openMenuName.set(null)"
+                >
                   <icon-trash />
                   Usuń
                 </button>

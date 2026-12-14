@@ -32,6 +32,7 @@
           <div class="row row--4">
             <ui-field label="Stopa" num="8">
               <ui-segmented
+                ariaLabel="Typ oprocentowania"
                 [formControl]="period.controls.rateType"
                 [options]="rateTypeOptions"
                 [labels]="rateTypeOptions | rateTypeLabel"

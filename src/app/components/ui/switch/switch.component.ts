@@ -24,6 +24,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 })
 export class SwitchComponent implements ControlValueAccessor {
   readonly label = input<string>('');
+  readonly ariaLabel = input<string>('');
 
   readonly checked = model<boolean>(false);
   protected readonly disabled = signal(false);

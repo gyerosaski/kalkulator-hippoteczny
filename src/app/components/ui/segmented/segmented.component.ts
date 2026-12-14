@@ -31,12 +31,14 @@ export class SegmentedComponent implements ControlValueAccessor {
   options = input.required<string[]>();
   labels = input<string[]>([]);
   compact = input<boolean>(false);
+  ariaLabel = input<string>('');
 
   disabled = signal(false);
   readonly _value = signal<string | null>(null);
 
   private readonly segBtnElements = viewChildren<ElementRef<HTMLButtonElement>>('segBtn');
   private readonly activeIndex = computed(() => this.options().indexOf(this._value() ?? ''));
+  protected readonly tabbableIndex = computed(() => Math.max(this.activeIndex(), 0));
   protected readonly indicatorStyle = signal<{ left: string; width: string } | null>(null);
 
   protected readonly isIndicatorVisible = signal(false);
@@ -95,5 +97,33 @@ export class SegmentedComponent implements ControlValueAccessor {
     this._value.set(option);
     this._onChange?.(option);
     this._onTouched?.();
+  }
+
+  protected onKeydown(event: KeyboardEvent, index: number): void {
+    const options = this.options();
+    if (options.length === 0) return;
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        nextIndex = (index + 1) % options.length;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        nextIndex = (index - 1 + options.length) % options.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = options.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    if (this.disabled()) return;
+    this.select(options[nextIndex]);
+    this.segBtnElements()[nextIndex]?.nativeElement.focus();
   }
 }

@@ -10,6 +10,8 @@ import {
 import { DropdownPlacement } from '../../../model';
 import { IconChevronDownComponent } from '../../icons/icon-chevron-down/icon-chevron-down.component';
 
+let nextDropdownMenuId = 0;
+
 @Component({
   selector: 'ui-dropdown',
   standalone: true,
@@ -27,6 +29,7 @@ export class DropdownComponent {
   readonly optionSelected = output<string>();
 
   protected readonly DropdownPlacement = DropdownPlacement;
+  protected readonly menuId = `dropdown-menu-${++nextDropdownMenuId}`;
   readonly open = signal(false);
 
   @HostListener('document:keydown.escape')

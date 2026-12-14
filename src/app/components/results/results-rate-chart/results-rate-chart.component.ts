@@ -46,6 +46,8 @@ function buildStepPath(points: RateChartPoint[], rightEdgeX: number): string {
   return parts.join(' ');
 }
 
+let nextRateChartId = 0;
+
 @Component({
   selector: 'app-results-rate-chart',
   standalone: true,
@@ -57,7 +59,18 @@ function buildStepPath(points: RateChartPoint[], rightEdgeX: number): string {
 export class ResultsRateChartComponent {
   results = input.required<MortgageResults>();
 
+  protected readonly chartTitleId = `rate-chart-title-${++nextRateChartId}`;
+  protected readonly chartDescriptionId = `rate-chart-desc-${nextRateChartId}`;
   protected readonly hoveredMonthIndex = signal<number | null>(null);
+
+  protected readonly chartDescription = computed(() => {
+    const geometry = this.geometry();
+    if (!geometry) return 'Brak danych do wyświetlenia.';
+    const changes = geometry.changePoints.map(
+      (point) => `${formatMonthLabel(point.date)}: ${formatRate(point.interestRate)}`,
+    );
+    return `Wykres zmian nominalnego oprocentowania rocznego w czasie. Poziomy stóp: ${changes.join(', ')}.`;
+  });
 
   protected readonly geometry = computed<RateChartGeometry | null>(() => {
     const schedule = this.results().schedule;

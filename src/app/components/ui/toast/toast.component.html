@@ -1,36 +1,42 @@
-@if (toastService.toast(); as toast) {
-  <div
-    class="toast-notification"
-    [attr.role]="toast.variant === ToastVariant.ERROR ? 'alert' : 'status'"
-    [class.toast-notification--error]="toast.variant === ToastVariant.ERROR"
-    [class.toast-notification--info]="toast.variant === ToastVariant.INFO"
-  >
-    @switch (toast.variant) {
-      @case (ToastVariant.ERROR) {
-        <icon-warning-sm />
+<div
+  class="toast-region"
+  [attr.role]="toastService.toast()?.variant === ToastVariant.ERROR ? 'alert' : 'status'"
+  [attr.aria-live]="toastService.toast()?.variant === ToastVariant.ERROR ? 'assertive' : 'polite'"
+  aria-atomic="true"
+>
+  @if (toastService.toast(); as toast) {
+    <div
+      class="toast-notification"
+      [class.toast-notification--error]="toast.variant === ToastVariant.ERROR"
+      [class.toast-notification--info]="toast.variant === ToastVariant.INFO"
+    >
+      @switch (toast.variant) {
+        @case (ToastVariant.ERROR) {
+          <icon-warning-sm />
+        }
+        @case (ToastVariant.INFO) {
+          <icon-info />
+        }
+        @default {
+          <icon-check-circle />
+        }
       }
-      @case (ToastVariant.INFO) {
-        <icon-info />
+      <span>{{ toast.message }}</span>
+      @if (toast.action; as action) {
+        <button type="button" class="toast-action" (click)="toastService.runAction()">
+          {{ action.label }}
+        </button>
       }
-      @default {
-        <icon-check-circle />
+      @if (toast.variant === ToastVariant.ERROR || toast.action) {
+        <button
+          type="button"
+          class="toast-close"
+          aria-label="Zamknij powiadomienie"
+          (click)="toastService.dismiss()"
+        >
+          <icon-x />
+        </button>
       }
-    }
-    <span>{{ toast.message }}</span>
-    @if (toast.action; as action) {
-      <button type="button" class="toast-action" (click)="toastService.runAction()">
-        {{ action.label }}
-      </button>
-    }
-    @if (toast.variant === ToastVariant.ERROR || toast.action) {
-      <button
-        type="button"
-        class="toast-close"
-        aria-label="Zamknij powiadomienie"
-        (click)="toastService.dismiss()"
-      >
-        <icon-x />
-      </button>
-    }
-  </div>
-}
+    </div>
+  }
+</div>

@@ -66,7 +66,9 @@ Prezentacja:
   (`7,90 %`). Jeśli w roku występuje zmiana — wyświetla się zakres ze strzałką (`9,10 % → 7,90 %`, kierunek
   zgodny z czasem: pierwsza wartość to oprocentowanie w pierwszym miesiącu roku, druga w ostatnim).
 - **Warstwa miesięczna** — wartość miesięczna w formacie `0,00 %`. Komórka komunikuje skok wizualnie:
-  oprocentowanie niższe niż w poprzednim miesiącu ma kolor zielony, wyższe — czerwony.
+  oprocentowanie niższe niż w poprzednim miesiącu ma kolor zielony i strzałkę w dół, wyższe —
+  czerwony i strzałkę w górę. Kierunek zmiany jest też odczytywany przez czytniki ekranu
+  (słownie: „spadek” albo „wzrost względem poprzedniego miesiąca”).
 
 Kolejność kolumny: bezpośrednio po „Odsetki” (przy oglądaniu kwoty odsetek widoczna jest stopa, z której powstała).
 

@@ -24,9 +24,11 @@
       [attr.viewBox]="'0 0 ' + geometry.width + ' ' + geometry.height"
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Porównanie salda pozostałego do spłaty w czasie"
+      [attr.aria-labelledby]="chartTitleId + ' ' + chartDescriptionId"
       (mouseleave)="setHoveredColumnIndex(null)"
     >
+      <title [attr.id]="chartTitleId">Porównanie salda pozostałego do spłaty w czasie</title>
+      <desc [attr.id]="chartDescriptionId">{{ chartDescription() }}</desc>
       @for (tick of geometry.balanceTicks; track tick.value) {
         <line
           class="trend-compare-grid"

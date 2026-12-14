@@ -96,6 +96,16 @@
   fill: color-mix(in oklch, var(--accent) 18%, transparent);
 }
 
+.trend-chart-bar-group:focus-visible {
+  outline: none;
+}
+
+.trend-chart-bar-group:focus-visible .trend-chart-hover-target {
+  stroke: var(--accent-deep);
+  stroke-width: 2;
+  fill: color-mix(in oklch, var(--accent) 18%, transparent);
+}
+
 .trend-chart-hint {
   margin: 0;
   text-align: center;

@@ -1,6 +1,8 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { DonutSlice, LEGEND_TOTAL_ACTIVE } from '../../../model';
 
+let nextDonutId = 0;
+
 @Component({
   selector: 'ui-donut',
   standalone: true,
@@ -15,8 +17,27 @@ export class DonutComponent {
   centerLabel = input<string>('');
   centerValue = input<string>('');
   activeLabel = input<string | null>(null);
+  chartTitle = input<string>('');
+  chartDescription = input<string>('');
 
   sliceHover = output<string | null>();
+
+  protected readonly chartTitleId = `donut-title-${++nextDonutId}`;
+  protected readonly chartDescriptionId = `donut-desc-${nextDonutId}`;
+
+  protected readonly resolvedChartTitle = computed(
+    () => this.chartTitle() || this.centerLabel() || 'Wykres pierścieniowy',
+  );
+
+  protected readonly resolvedChartDescription = computed(() => {
+    const customDescription = this.chartDescription();
+    if (customDescription) return customDescription;
+    const data = this.data();
+    if (data.length === 0) return 'Brak danych do wyświetlenia.';
+    const formatter = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
+    const parts = data.map((slice) => `${slice.label}: ${formatter.format(slice.value)} zł`);
+    return `Podział wartości — ${parts.join(', ')}.`;
+  });
 
   /** Ile px grubości dodajemy aktywnemu wycinkowi przy najechaniu. */
   readonly activeStrokeBoost = 6;

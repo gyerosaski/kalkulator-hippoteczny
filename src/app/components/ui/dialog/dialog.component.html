@@ -1,6 +1,7 @@
 <dialog
   #dialogEl
   [attr.data-size]="size()"
+  [attr.aria-labelledby]="title() ? titleId : null"
   [class.dialog--danger]="variant() === DialogVariant.DANGER"
   (close)="onNativeClose()"
 >
@@ -10,6 +11,7 @@
         @if (title()) {
           <div
             class="dialog-title"
+            [attr.id]="titleId"
             [class.dialog-title--danger]="variant() === DialogVariant.DANGER"
           >
             {{ title() }}

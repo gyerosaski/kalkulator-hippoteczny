@@ -7,6 +7,7 @@
           id="rename-calc-name"
           type="text"
           autocomplete="off"
+          data-autofocus
           [value]="currentValue()"
           (input)="onInput($any($event.target).value)"
           (keydown.escape)="dismiss()"

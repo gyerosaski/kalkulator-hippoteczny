@@ -3,6 +3,8 @@
     type="button"
     class="subsec-toggle"
     [class.is-open]="open()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? bodyId : null"
     (click)="openChange.emit(!open())"
   >
     <span class="subsec-num">{{ num() }}</span>
@@ -16,7 +18,7 @@
   </button>
 </div>
 @if (open()) {
-  <div class="subsec-body">
+  <div class="subsec-body" [attr.id]="bodyId">
     <ng-content />
   </div>
 }

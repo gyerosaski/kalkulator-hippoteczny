@@ -146,13 +146,13 @@
 
 ## Audyt 2026-09-28 — Etap 5: Dostępność i motywy
 
-- przełącznik sekcji jest niedostępny z klawiatury i dla czytników ekranu (`.sec-switch input { display: none }` w `styles.scss`, etykieta "wł./wył.") — input ukryty wizualnie i `aria-label` z nazwą sekcji
-- zwinięte sekcje formularza nadal przyjmują fokus — dodać `[inert]` przy zwinięciu
-- `aria-expanded` w nagłówkach sekcji, podsekcji i dropdownach, `aria-pressed`/`radiogroup` w `ui-segmented`, `aria-current` w topbarze, `aria-label` przycisku ustawień; menu wiersza listy kalkulacji ma się zamykać po "Zmień nazwę", "Duplikuj" i "Usuń"
-- dialogi: `aria-labelledby` wskazujące tytuł, autofocus pola nazwy w dialogach zapisu i zmiany nazwy; usunąć z `abstract-dialog.ts` komentarz o zamykaniu kliknięciem w tło albo zaimplementować to zachowanie
-- month-picker: ikona kalendarza jako `<button>` (dziś nie da się jej osiągnąć klawiaturą)
-- wykresy (donuty, trend, oprocentowanie): `role="img"` oraz `<title>`/`<desc>`; wybór roku oraz rozwijanie i kopiowanie w legendzie jako przyciski; kierunek zmiany stopy w harmonogramie sygnalizowany nie tylko kolorem
-- motyw ciemny bez `color-scheme: dark` (natywne kontrolki renderują się jasno); kontrast `--muted` poniżej 4.5:1; obsługa `prefers-reduced-motion`; rozmiary czcionek w `rem`; toast z `role="status"` tworzony razem z treścią (czytnik może go nie ogłosić)
+- [x] przełącznik sekcji jest niedostępny z klawiatury i dla czytników ekranu (`.sec-switch input { display: none }` w `styles.scss`, etykieta "wł./wył.") — input ukryty wizualnie i `aria-label` z nazwą sekcji
+- [x] zwinięte sekcje formularza nadal przyjmują fokus — dodać `[inert]` przy zwinięciu
+- [x] `aria-expanded` w nagłówkach sekcji, podsekcji i dropdownach, `aria-pressed`/`radiogroup` w `ui-segmented`, `aria-current` w topbarze, `aria-label` przycisku ustawień; menu wiersza listy kalkulacji ma się zamykać po "Zmień nazwę", "Duplikuj" i "Usuń"
+- [x] dialogi: `aria-labelledby` wskazujące tytuł, autofocus pola nazwy w dialogach zapisu i zmiany nazwy; usunąć z `abstract-dialog.ts` komentarz o zamykaniu kliknięciem w tło albo zaimplementować to zachowanie
+- [x] month-picker: ikona kalendarza jako `<button>` (dziś nie da się jej osiągnąć klawiaturą)
+- [x] wykresy (donuty, trend, oprocentowanie): `role="img"` oraz `<title>`/`<desc>`; wybór roku oraz rozwijanie i kopiowanie w legendzie jako przyciski; kierunek zmiany stopy w harmonogramie sygnalizowany nie tylko kolorem
+- [x] motyw ciemny bez `color-scheme: dark` (natywne kontrolki renderują się jasno); kontrast `--muted` poniżej 4.5:1; obsługa `prefers-reduced-motion`; rozmiary czcionek w `rem`; toast z `role="status"` tworzony razem z treścią (czytnik może go nie ogłosić)
 
 ## Audyt 2026-09-28 — Etap 6: Dystrybucja i bezpieczeństwo Tauri
 

@@ -20,6 +20,8 @@ import { IconXComponent } from '../../icons/icon-x/icon-x.component';
  * Logika imperatywnego API (Promise zwracany z `open()`) żyje w `AbstractDialog`; ten komponent
  * eksponuje jedynie `showModal()`/`close()` oraz output `closed`.
  */
+let nextDialogTitleId = 0;
+
 @Component({
   selector: 'ui-dialog',
   standalone: true,
@@ -37,11 +39,18 @@ export class DialogComponent {
   readonly closed = output<void>();
 
   protected readonly DialogVariant = DialogVariant;
+  protected readonly titleId = `dialog-title-${++nextDialogTitleId}`;
 
   private readonly dialogRef = viewChild.required<ElementRef<HTMLDialogElement>>('dialogEl');
 
   showModal(): void {
-    this.dialogRef().nativeElement.showModal();
+    const dialogElement = this.dialogRef().nativeElement;
+    dialogElement.showModal();
+    const autofocusElement = dialogElement.querySelector<HTMLElement>('[data-autofocus]');
+    autofocusElement?.focus();
+    if (autofocusElement instanceof HTMLInputElement) {
+      autofocusElement.select();
+    }
   }
 
   close(): void {

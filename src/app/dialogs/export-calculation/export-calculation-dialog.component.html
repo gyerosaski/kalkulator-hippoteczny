@@ -3,6 +3,7 @@
     <div class="dialog-body">
       <ui-field label="Zakres">
         <ui-segmented
+          ariaLabel="Zakres eksportu"
           [options]="exportScopes"
           [labels]="exportScopes | exportScopeLabel"
           [formControl]="scopeControl"
@@ -10,6 +11,7 @@
       </ui-field>
       <ui-field label="Format">
         <ui-segmented
+          ariaLabel="Format eksportu"
           [options]="formatOptions()"
           [labels]="formatOptions() | exportFormatLabel"
           [formControl]="formatControl"

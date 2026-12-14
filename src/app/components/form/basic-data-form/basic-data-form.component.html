@@ -60,6 +60,7 @@
             (valueChange)="onLoanPeriodValueChanged($event)"
           />
           <ui-segmented
+            ariaLabel="Jednostka okresu kredytowania"
             [options]="loanPeriodUnitOptions"
             [labels]="loanPeriodUnitOptions | loanPeriodUnitLabel"
             [formControl]="loanPeriodUnitControl"
@@ -85,6 +86,7 @@
     <div class="row row--3">
       <ui-field num="7" label="Typ rat">
         <ui-segmented
+          ariaLabel="Typ rat"
           [formControl]="installmentTypeControl"
           [options]="installmentTypeOptions"
           [labels]="installmentTypeOptions | installmentTypeLabel"

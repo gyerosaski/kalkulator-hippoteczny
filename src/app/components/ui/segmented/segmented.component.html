@@ -1,4 +1,9 @@
-<div class="seg" [class.seg--compact]="compact()">
+<div
+  class="seg"
+  [class.seg--compact]="compact()"
+  role="radiogroup"
+  [attr.aria-label]="ariaLabel() || null"
+>
   @if (indicatorStyle(); as style) {
     <span
       class="seg-indicator"
@@ -12,9 +17,13 @@
       class="seg-btn"
       #segBtn
       type="button"
+      role="radio"
+      [attr.aria-checked]="o === _value()"
+      [attr.tabindex]="i === tabbableIndex() ? 0 : -1"
       [class.is-on]="o === _value()"
       [disabled]="disabled()"
       (click)="select(o)"
+      (keydown)="onKeydown($event, i)"
     >
       {{ labels()[i] || o }}
     </button>

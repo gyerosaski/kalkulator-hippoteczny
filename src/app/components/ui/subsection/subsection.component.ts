@@ -1,10 +1,12 @@
-import { Component, ChangeDetectionStrategy, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { IconChevronRightComponent } from '../../icons/icon-chevron-right/icon-chevron-right.component';
 import { ColorCodeMarkerComponent } from '../color-code-marker/color-code-marker.component';
 import { FoldableSectionComponent } from '../foldable-section/foldable-section.component';
 import { ColorCodeArea } from '../../../model';
 import { UiStateService } from '../../../services/ui-state/ui-state.service';
 import { formSubsectionAnchorId } from '../../../helpers/form-navigation.helper';
+
+let nextSubsectionId = 0;
 
 @Component({
   selector: 'ui-subsection',
@@ -21,6 +23,8 @@ export class SubsectionComponent {
   private readonly uiStateService = inject(UiStateService);
   /** Sekcja-rodzic dostarcza `sectionId` — podsekcja zawsze żyje wewnątrz `ui-foldable-section`. */
   private readonly parentSection = inject(FoldableSectionComponent, { optional: true });
+
+  protected readonly bodyId = `subsec-body-${++nextSubsectionId}`;
 
   readonly num = input.required<number | string>();
   readonly title = input<string>('');

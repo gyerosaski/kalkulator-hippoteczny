@@ -10,7 +10,15 @@
     (blur)="onBlur()"
     (change)="onNativeChange($any($event.target).value)"
   />
-  <icon-calendar (click)="openPicker()" style="cursor: pointer" />
+  <button
+    type="button"
+    class="cal-btn"
+    aria-label="Wybierz miesiąc z kalendarza"
+    [disabled]="disabled()"
+    (click)="openPicker()"
+  >
+    <icon-calendar />
+  </button>
 </div>
 
 <ui-month-picker-dialog />
