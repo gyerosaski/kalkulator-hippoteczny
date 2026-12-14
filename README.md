@@ -58,6 +58,7 @@ hipoteczny, i porównać ze sobą oferty różnych banków. Wszystkie dane zosta
 
 - Podpowiedzi przy błędnie wpisanych danych (np. kwota kredytu większa niż wartość nieruchomości).
 - Ustawienia wyglądu: motyw jasny, ciemny lub „ochra” oraz wielkość odstępów w interfejsie.
+- Automatyczne aktualizacje — sprawdzenie i instalacja nowej wersji z okna ustawień.
 - Hipopotam Hippoteczny, który od czasu do czasu wybiega na pasek u góry okna (można go wyłączyć).
 
 ## Jak zacząć
@@ -74,8 +75,9 @@ Program działa na Windows 10 i 11.
 
 ## Gdzie są moje dane
 
-Kalkulacje zapisywane są wyłącznie lokalnie, w pliku na Twoim komputerze. Aplikacja niczego nie wysyła
-do internetu. Kopię danych możesz w każdej chwili zrobić, eksportując kalkulacje do pliku.
+Kalkulacje zapisywane są wyłącznie lokalnie, w pliku na Twoim komputerze. Twoje dane nie są wysyłane
+do internetu — aplikacja łączy się z GitHubem wyłącznie wtedy, gdy sama poprosisz ją o sprawdzenie
+aktualizacji. Kopię danych możesz w każdej chwili zrobić, eksportując kalkulacje do pliku.
 
 ## Dla programistów
 

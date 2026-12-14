@@ -71,7 +71,7 @@ Aplikacja jest pakowana jako desktopowa przez **Tauri V2**. Konfiguracja żyje w
 - `src-tauri/tauri.conf.json` — okno, CSP, bundle targets (MSI + NSIS), identifier
 - `src-tauri/Cargo.toml` — Rust deps (`tauri`, `tauri-plugin-store/dialog/fs`)
 - `src-tauri/src/lib.rs` — rejestracja pluginów Tauri
-- `src-tauri/capabilities/default.json` — uprawnienia (`store`, `dialog`, `fs` ze scope na `$DOCUMENT/$DOWNLOAD/$DESKTOP/$HOME/**/*.json`)
+- `src-tauri/capabilities/default.json` — uprawnienia (`store`, `dialog`, `fs` bez statycznego scope — plik wybrany w dialogu jest dopuszczany na czas sesji, `updater`, `process`)
 
 Persistencja kalkulacji idzie przez `CalculationsStoreService` (`src/app/services/calculations-store/`) — abstrakcja nad `@tauri-apps/plugin-store` z metodami `list/save/delete/exportToFile/importFromFile`. Plik store'a: `%APPDATA%/kalkulator-hippoteczny/calculations.json`. Routing wymusza `withHashLocation()` (kompatybilność z `tauri://localhost`).
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Kalkulator Hippoteczny",
-  "version": "0.2.5",
+  "version": "../package.json",
   "identifier": "kalkulator-hippoteczny",
   "build": {
     "frontendDist": "../dist/kalkulator-hippoteczny/browser",
@@ -29,6 +29,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "nsis"],
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -42,6 +43,17 @@
       },
       "nsis": {
         "languages": ["Polish"]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGNEFBMDdERTNCNjY3MkQKUldRdFo3YmpmYUJLdjdnZ3E5NW1qSjN2WUpiRTU1ZHNwMis4ZldRS0Vtc0RTQW5zME5ESEVSUmcK",
+      "endpoints": [
+        "https://github.com/gyerosaski/kalkulator-hippoteczny/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

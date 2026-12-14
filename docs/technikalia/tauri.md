@@ -5,7 +5,7 @@ Kalkulator jest pakowany jako aplikacja desktopowa Windows przy użyciu Tauri V2
 ## Wymagania środowiskowe (Windows)
 
 - Node.js 20+
-- Rust stable + cargo (`rustup-init.exe`, target `x86_64-pc-windows-msvc`)
+- Rust 1.94+ (`rustup-init.exe`, target `x86_64-pc-windows-msvc`) — wymagane przez `tauri-plugin-updater`
 - Microsoft C++ Build Tools (komponent „Desktop development with C++") — zawiera `link.exe`, bez którego cargo nie zlinkuje natywnych zależności
 - WebView2 Runtime (Windows 11 ma już z systemu)
 
@@ -20,10 +20,15 @@ Po `tauri:build` artefakty znajdziesz w `src-tauri/target/release/bundle/`:
 
 - `msi/Kalkulator Hippoteczny_<version>_x64_pl-PL.msi`
 - `nsis/Kalkulator Hippoteczny_<version>_x64-setup.exe`
+- `*.sig` — podpisy artefaktów aktualizacji (gdy ustawiono `TAURI_SIGNING_PRIVATE_KEY`)
 
-## Debugowanie frontendu z IDE
+## Deweloperskie narzędzia (DevTools)
 
-W buildzie debug (`tauri:dev`) `run()` w `src-tauri/src/lib.rs` ustawia zmienną `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`, więc WebView2 wystawia Chrome DevTools Protocol na `localhost:9222`. W release (`tauri:build`) kod jest wycięty przez `#[cfg(debug_assertions)]` — instalator nie otwiera portu.
+`src-tauri/Cargo.toml` **nie włącza** feature `devtools` — build release nie zawiera inspektora
+WebView. W buildzie debug (`tauri dev`) DevTools są dostępne domyślnie; dodatkowo `run()` w
+`src-tauri/src/lib.rs` ustawia zmienną `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`,
+więc WebView2 wystawia Chrome DevTools Protocol na `localhost:9222` (kod wycięty w release przez
+`#[cfg(debug_assertions)]` — instalator nie otwiera portu).
 
 IntelliJ (konfiguracje współdzielone w `.run/`):
 
@@ -51,7 +56,78 @@ Pełny model rekordu, operacje serwisu, kształty importu/eksportu i logika list
 ## Uprawnienia (`src-tauri/capabilities/default.json`)
 
 - `core:default`, `store:default`, `dialog:default`
-- `fs:allow-read-text-file` i `fs:allow-write-text-file` ograniczone do **plików `.json`** w katalogach: `$DOCUMENT`, `$DOWNLOAD`, `$DESKTOP`, `$HOME`. Dzięki temu użytkownik wybiera plik wyłącznie przez systemowy dialog, a aplikacja nie ma swobodnego dostępu do całego dysku.
+- `fs:allow-read-text-file` i `fs:allow-write-text-file` — **bez statycznego zakresu ścieżek**.
+  Dozwolone polecenia odczytu/zapisu pliku są wąskie, ale dostęp do konkretnej ścieżki nadaje
+  dopiero wtyczka `dialog`: po wybraniu pliku w systemowym oknie `open`/`save` dopisuje go do
+  zakresu `fs` wyłącznie dla tej sesji (`allow_file`). Aplikacja nie ma więc z góry otwartego
+  dostępu do żadnego katalogu użytkownika i nie może samodzielnie odczytać ani zapisać pliku,
+  którego użytkownik nie wskazał w dialogu.
+- `updater:default` — sprawdzanie, pobieranie i instalowanie aktualizacji.
+- `process:default` — ponowne uruchomienie aplikacji po instalacji aktualizacji.
+
+## Auto-aktualizacje
+
+Aktualizacje obsługuje `tauri-plugin-updater` (Rust) + `@tauri-apps/plugin-updater` (frontend),
+a ponowne uruchomienie po instalacji — `tauri-plugin-process` + `@tauri-apps/plugin-process`.
+Oba pluginy są rejestrowane w `src-tauri/src/lib.rs`, a logika sprawdzania/instalacji żyje w
+`UpdatesService` (`src/app/services/updates/`) i jest dostępna w oknie ustawień
+(sekcja „Aktualizacje” — tylko w aplikacji desktopowej, w przeglądarkowym dev serverze ukryta).
+
+### Konfiguracja
+
+`src-tauri/tauri.conf.json`:
+
+- `bundle.createUpdaterArtifacts: true` — bundler generuje podpisy `.sig` dla instalatorów NSIS/MSI;
+- `plugins.updater.pubkey` — klucz publiczny (minisign) weryfikujący podpis pobranej aktualizacji;
+- `plugins.updater.endpoints` — `https://github.com/gyerosaski/kalkulator-hippoteczny/releases/latest/download/latest.json`
+  (statyczny plik `latest.json` publikowany w wydaniu GitHub);
+- `plugins.updater.windows.installMode: "passive"` — instalator NSIS pokazuje pasek postępu bez
+  wymagania interakcji.
+
+### Klucze podpisu
+
+Klucze generuje się raz, lokalnie, poza repozytorium:
+
+```bash
+npm run tauri signer generate -- -w ~/.tauri/kalkulator-hippoteczny.key
+```
+
+- **Klucz publiczny** (zawartość pliku `.key.pub`) trafia do `plugins.updater.pubkey` w
+  `tauri.conf.json` — jest jawny i służy do weryfikacji podpisów u pobierającego.
+- **Klucz prywatny** nigdy nie trafia do repozytorium. W GitHub Actions jest przechowywany jako
+  sekret `TAURI_SIGNING_PRIVATE_KEY` (treść pliku `.key`), a jego ewentualne hasło jako
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Workflow `release.yml` przekazuje oba do `tauri-action`.
+- Utrata klucza prywatnego uniemożliwia wydanie aktualizacji dla już zainstalowanych kopii —
+  wymagałaby zmiany klucza publicznego w nowym wydaniu (i manualnej aktualizacji po stronie
+  użytkowników). Klucza nie wolno rotować bez planu migracji.
+
+### Przebieg wydania
+
+Workflow `release.yml` wywołuje `tauri-action` z `uploadUpdaterJson: true` i
+`updaterJsonPreferNsis: true` — akcja buduje i podpisuje instalatory (`.sig`), generuje `latest.json`
+wskazujący na instalator NSIS i dołącza wszystkie te pliki do szkicu wydania (draft). Dodatkowy krok
+weryfikuje obecność `latest.json` i plików `.sig` w wydaniu.
+
+`latest.json` jest dostępny pod adresem `releases/latest/download/latest.json` dopiero po
+**opublikowaniu** wydania (szkic i prerelease są pomijane przez `releases/latest`). Kolejność:
+workflow tworzy szkic → weryfikacja → `gh release edit <tag> --draft=false` → aplikacje mogą
+znaleźć aktualizację.
+
+## Podpisywanie kodu instalatora Windows
+
+Instalatory i plik portable nie są obecnie podpisane certyfikatem Authenticode — Windows SmartScreen
+może wyświetlać ostrzeżenie przy pobraniu (stąd instrukcja „Więcej informacji → Uruchom mimo to” w
+README). Podpis kodu to osobny mechanizm od podpisu aktualizacji (`TAURI_SIGNING_PRIVATE_KEY`
+podpisuje tylko artefakty updatera i nie zastępuje certyfikatu Authenticode).
+
+Wdrożenie wymaga zakupu certyfikatu code signing (OV/EV) i nie jest możliwe wyłącznie zmianą w kodzie:
+
+1. Zaimportuj certyfikat (`.pfx`) do magazynu certyfikatów runnera Windows — w `release.yml`
+   można dodać krok importujący certyfikat z sekretów `WINDOWS_CERTIFICATE` (base64 `.pfx`) i
+   `WINDOWS_CERTIFICATE_PASSWORD` (wzór: dokumentacja Tauri „Windows Code Signing”).
+2. Uzupełnij `bundle.windows` w `tauri.conf.json` o `certificateThumbprint`, `digestAlgorithm`
+   (np. `sha256`) i `timestampUrl` (lub skonfiguruj `signCommand`).
+3. Zweryfikuj podpis (`signtool verify /pa`) na wygenerowanych plikach przed publikacją wydania.
 
 ## Routing
 
@@ -88,13 +164,39 @@ script-src 'self' 'wasm-unsafe-eval';
 connect-src 'self' ipc: http://ipc.localhost
 ```
 
-`'unsafe-inline'` dla `style-src` jest wymagane przez Angulara (`OnPush` komponenty wstrzykują inline style do shadow DOM). `wasm-unsafe-eval` jest profilaktyczne — gdyby `chart.js` lub inna zależność potrzebowała WASM.
+`'unsafe-inline'` dla `style-src` jest wymagane przez Angulara (`OnPush` komponenty wstrzykują inline style do shadow DOM). `wasm-unsafe-eval` jest profilaktyczne — gdyby `chart.js` lub inna zależność potrzebowała WASM. Żądania updatera idą przez natywny klient HTTP w Rust, więc nie wymagają rozszerzania `connect-src`.
 
 ## Bundle (Windows)
 
 `tauri.conf.json` → `bundle`:
 
 - `targets: ["msi", "nsis"]`
+- `createUpdaterArtifacts: true` — generowanie podpisanych artefaktów aktualizacji
 - `bundle.windows.wix.language: ["pl-PL"]` — instalator MSI po polsku
 - `bundle.windows.nsis.languages: ["Polish"]` — instalator NSIS po polsku
 - `identifier: "kalkulator-hippoteczny"` — identyfikator aplikacji
+
+### Nie wolno zmieniać `identifier`
+
+Wartość `"identifier": "kalkulator-hippoteczny"` w `tauri.conf.json` jest kluczem tożsamości
+aplikacji: od niej wywodzą się katalog danych (`%APPDATA%/kalkulator-hippoteczny/` z
+`calculations.json`, `settings.json`, `draft.json` i kopią zapasową), katalog WebView2 oraz
+tożsamość instalatora MSI/NSIS używana przy aktualizacji. Zmiana identyfikatora **osierociłaby dane
+użytkowników** (aplikacja wystartowałaby z pustą listą kalkulacji i domyślnymi ustawieniami) oraz
+sprawiłaby, że nowa wersja zainstalowałaby się obok starej zamiast ją zaktualizować. Identyfikator
+musi pozostać niezmieniony we wszystkich wydaniach.
+
+## Wersja aplikacji — jedno źródło
+
+Jedynym źródłem wersji jest `package.json`:
+
+- `src-tauri/tauri.conf.json` ma `"version": "../package.json"` — Tauri odczytuje z niego wersję
+  instalatorów i artefaktów aktualizacji zamiast duplikować liczbę;
+- pasek górny (`TopbarComponent`) i okno ustawień importują wersję bezpośrednio z `package.json`
+  (brak wpisanej na sztywno wartości w szablonie);
+- skrypt `scripts/release.mjs` podbija `package.json`, a następnie synchronizuje pola pochodne:
+  `package-lock.json`, `src-tauri/Cargo.toml` i `src-tauri/Cargo.lock` (Cargo wymaga literalnej
+  wersji w manifeście). Nie ma już osobnych reguł podmiany w `tauri.conf.json` ani w szablonie topbaru.
+
+Przy ręcznej zmianie wersji należy zmienić `package.json` i uruchomić `npm run release -- X.Y.Z --dry-run`
+(pełne wydanie robi `npm run release -- X.Y.Z`).

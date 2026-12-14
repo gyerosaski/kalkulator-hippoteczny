@@ -19,6 +19,7 @@ import { SettingsDialogComponent } from '../../../dialogs/settings/settings-dial
 import { PixelHippoComponent } from '../pixel-hippo/pixel-hippo.component';
 import { PixelHippoService } from '../../../services/pixel-hippo/pixel-hippo.service';
 import { AppRoute } from '../../../model';
+import packageJson from '../../../../../package.json';
 
 @Component({
   selector: 'ui-topbar',
@@ -38,6 +39,7 @@ export class TopbarComponent {
   private readonly router = inject(Router);
   protected readonly pixelHippoService = inject(PixelHippoService);
   protected readonly settingsDialog = viewChild.required(SettingsDialogComponent);
+  protected readonly appVersion = packageJson.version;
 
   private readonly routerUrl = toSignal(this.router.events.pipe(map(() => this.router.url)), {
     initialValue: this.router.url,

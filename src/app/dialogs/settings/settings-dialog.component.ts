@@ -6,6 +6,8 @@ import { Density, Theme } from '../../model';
 import { ThemeService } from '../../services/theme/theme.service';
 import { DensityService } from '../../services/density/density.service';
 import { PixelHippoService } from '../../services/pixel-hippo/pixel-hippo.service';
+import { UpdatesService } from '../../services/updates/updates.service';
+import packageJson from '../../../../package.json';
 import { AbstractDialog } from '../../components/ui/dialog/abstract-dialog';
 import { DialogComponent } from '../../components/ui/dialog/dialog.component';
 import { SelectComponent } from '../../components/ui/select/select.component';
@@ -32,6 +34,8 @@ export class SettingsDialogComponent extends AbstractDialog<void> {
   private readonly themeService = inject(ThemeService);
   private readonly densityService = inject(DensityService);
   private readonly pixelHippoService = inject(PixelHippoService);
+  protected readonly updatesService = inject(UpdatesService);
+  protected readonly appVersion = packageJson.version;
   protected readonly dialog = viewChild.required(DialogComponent);
 
   protected readonly themeOptions = Object.values(Theme);
@@ -67,5 +71,13 @@ export class SettingsDialogComponent extends AbstractDialog<void> {
     this.densityControl.setValue(this.densityService.density(), { emitEvent: false });
     this.pixelHippoControl.setValue(this.pixelHippoService.isEnabled(), { emitEvent: false });
     return this.beginInteraction(undefined);
+  }
+
+  protected checkForUpdates(): void {
+    void this.updatesService.checkForUpdates();
+  }
+
+  protected installUpdate(): void {
+    void this.updatesService.installUpdate();
   }
 }

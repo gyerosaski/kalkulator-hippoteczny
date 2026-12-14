@@ -7,27 +7,9 @@
     "core:default",
     "store:default",
     "dialog:default",
-    {
-      "identifier": "fs:allow-read-text-file",
-      "allow": [
-        { "path": "$DOCUMENT/**/*.json" },
-        { "path": "$DOWNLOAD/**/*.json" },
-        { "path": "$DESKTOP/**/*.json" },
-        { "path": "$HOME/**/*.json" }
-      ]
-    },
-    {
-      "identifier": "fs:allow-write-text-file",
-      "allow": [
-        { "path": "$DOCUMENT/**/*.json" },
-        { "path": "$DOWNLOAD/**/*.json" },
-        { "path": "$DESKTOP/**/*.json" },
-        { "path": "$HOME/**/*.json" },
-        { "path": "$DOCUMENT/**/*.csv" },
-        { "path": "$DOWNLOAD/**/*.csv" },
-        { "path": "$DESKTOP/**/*.csv" },
-        { "path": "$HOME/**/*.csv" }
-      ]
-    }
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    "updater:default",
+    "process:default"
   ]
 }

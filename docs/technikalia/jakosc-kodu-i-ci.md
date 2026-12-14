@@ -53,3 +53,10 @@ Uruchamiane przy pushu i PR do `main` oraz wywoływane przez workflow wydania (`
   pełne CI (lint, testy, build, clippy) przejdzie na tagowanym commicie.
 - `tauri-apps/tauri-action` jest przypięty do SHA commita (`action-v0.6.2`), a nie do ruchomego
   tagu `v0`, żeby zmiana po stronie akcji nie zmieniła wydania bez naszej wiedzy.
+- `release.mjs` traktuje `package.json` jako jedyne źródło wersji — podbija go i synchronizuje
+  `package-lock.json`, `src-tauri/Cargo.toml` oraz `src-tauri/Cargo.lock`. `tauri.conf.json`
+  odczytuje wersję z `../package.json`, a interfejs importuje ją z `package.json` (szczegóły:
+  `docs/technikalia/tauri.md`).
+- Build wydania podpisuje artefakty auto-aktualizacji kluczem z sekretów
+  `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, a `tauri-action` publikuje
+  w wydaniu plik `latest.json` i podpisy `.sig`; workflow dodatkowo weryfikuje ich obecność.

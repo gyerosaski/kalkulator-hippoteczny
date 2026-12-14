@@ -12,8 +12,8 @@ jobs:
   release:
     needs: ci
     permissions:
-      contents: write            # wymagane do utworzenia Release
-    runs-on: windows-latest      # MSI/NSIS budują się tylko na Windows
+      contents: write # wymagane do utworzenia Release
+    runs-on: windows-latest # MSI/NSIS budują się tylko na Windows
 
     steps:
       - uses: actions/checkout@v5
@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22        # Angular 21 wymaga Node 20+; 22 = aktualne LTS
+          node-version: 22 # Angular 21 wymaga Node 20+; 22 = aktualne LTS
           cache: npm
 
       - name: Setup Rust
@@ -39,12 +39,31 @@ jobs:
         uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # action-v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Klucz prywatny podpisujący artefakty auto-aktualizacji (tauri signer generate).
+          # Wartości dodawane w GitHub → Settings → Secrets and variables → Actions.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Kalkulator Hippoteczny ${{ github.ref_name }}'
           releaseBody: 'Instalatory Windows (MSI / NSIS) oraz przenośna wersja standalone (.exe) w załącznikach poniżej.'
-          releaseDraft: true       # Release powstaje jako draft — publikujesz ręcznie po weryfikacji
+          releaseDraft: true # Release powstaje jako draft — publikujesz ręcznie po weryfikacji
           prerelease: false
+          uploadUpdaterJson: true # generuje latest.json wskazujący na instalator NSIS
+          updaterJsonPreferNsis: true
+
+      - name: Sprawdź artefakty auto-aktualizacji w wydaniu
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $assetNames = gh release view ${{ github.ref_name }} --json assets --jq '.assets[].name'
+          if ($assetNames -notcontains 'latest.json') {
+            throw "W wydaniu brakuje pliku latest.json wymaganego przez tauri-plugin-updater."
+          }
+          if (-not ($assetNames | Where-Object { $_ -like '*.sig' })) {
+            throw "W wydaniu brakuje podpisów (pliki .sig) artefaktów aktualizacji."
+          }
 
       # tauri-action dołącza do Release tylko instalatory (MSI/NSIS).
       # Surowy plik wykonywalny z target/release to przenośna wersja standalone

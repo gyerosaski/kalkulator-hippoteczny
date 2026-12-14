@@ -58,3 +58,16 @@ Kliknięcie ikony otwiera modalne okno **„Ustawienia”** z listą dostępnych
 - Wyłączenie usuwa hipopotama z paska górnego natychmiast, bez zamykania okna ustawień; ponowne
   włączenie przywraca go, a animacja rusza po najbliższej losowej przerwie.
 - Domyślnie włączony. Wybór jest utrwalany między sesjami.
+
+### 2.4. Aktualizacje
+
+- W oknie ustawień widnieje bieżąca wersja aplikacji (numer wyświetlany także pod nazwą w pasku górnym).
+- Przycisk „Sprawdź aktualizacje” łączy się z serwerem wydań i sprawdza, czy dostępna jest nowsza wersja:
+  - gdy jest aktualna — pokazuje komunikat „Masz najnowszą wersję.”,
+  - gdy jest nowsza — pokazuje jej numer i przycisk „Zainstaluj i uruchom ponownie”; instalacja
+    pobiera podpisany instalator, weryfikuje podpis i uruchamia aktualizację (na Windows aplikacja
+    zamyka się w trakcie instalacji),
+  - przy błędzie połączenia lub instalacji — pokazuje komunikat o błędzie.
+- W wersji przeglądarkowej (uruchomienie bez instalacji desktopowej) sprawdzanie aktualizacji jest
+  niedostępne i w miejscu przycisku wyświetlana jest informacja „Dostępne w aplikacji desktopowej”.
+- Aplikacja nie sprawdza aktualizacji automatycznie w tle — robi to wyłącznie po kliknięciu przycisku.

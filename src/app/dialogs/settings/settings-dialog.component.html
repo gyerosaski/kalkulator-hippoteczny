@@ -22,6 +22,45 @@
       <span class="setting-label">Hipopotam Hippoteczny</span>
       <ui-switch ariaLabel="Hipopotam Hippoteczny" [formControl]="pixelHippoControl" />
     </div>
+    <div class="setting-row">
+      <div>
+        <span class="setting-label">Aktualizacje</span>
+        <div class="field-hint">Wersja {{ appVersion }}</div>
+      </div>
+      @if (updatesService.isSupported) {
+        <button
+          class="btn btn--ghost"
+          type="button"
+          [disabled]="updatesService.isChecking() || updatesService.isInstalling()"
+          (click)="checkForUpdates()"
+        >
+          {{ updatesService.isChecking() ? 'Sprawdzam…' : 'Sprawdź aktualizacje' }}
+        </button>
+      } @else {
+        <span class="field-hint">Dostępne w aplikacji desktopowej</span>
+      }
+    </div>
+    @if (updatesService.availableVersion(); as version) {
+      <div class="setting-row">
+        <span class="field-hint">Dostępna wersja {{ version }}</span>
+        <button
+          class="btn btn--primary"
+          type="button"
+          [disabled]="updatesService.isInstalling()"
+          (click)="installUpdate()"
+        >
+          {{ updatesService.isInstalling() ? 'Instalowanie…' : 'Zainstaluj i uruchom ponownie' }}
+        </button>
+      </div>
+    }
+    @if (updatesService.isUpToDate()) {
+      <div class="field-hint">Masz najnowszą wersję.</div>
+    }
+    @if (updatesService.hasError()) {
+      <div class="field-hint field-hint--error">
+        Nie udało się pobrać lub zainstalować aktualizacji.
+      </div>
+    }
   </div>
   <div class="dialog-actions">
     <button class="btn btn--primary" type="button" (click)="dismiss()">Gotowe</button>

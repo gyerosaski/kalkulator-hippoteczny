@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Przygotowanie i wypchnięcie nowego wydania (release) aplikacji.
 //
-// Podbija numer wersji we wszystkich miejscach, które muszą być ze sobą zgodne:
-//   - package.json + package-lock.json          (wersja frontendu)
-//   - src-tauri/tauri.conf.json                 (z niej biorą się nazwy instalatorów MSI/NSIS)
-//   - src-tauri/Cargo.toml + src-tauri/Cargo.lock (wersja crate'a Rust)
-//   - src/app/components/ui/topbar/topbar.component.html (wersja widoczna w interfejsie)
+// Jedynym źródłem wersji aplikacji jest package.json. Skrypt podbija go i synchronizuje pola
+// pochodne, które muszą być z nim zgodne:
+//   - package-lock.json                    (wersja pakietu w lockfile)
+//   - src-tauri/Cargo.toml + Cargo.lock    (wersja crate'a Rust)
+//   - src-tauri/tauri.conf.json odczytuje wersję bezpośrednio z ../package.json
+//   - topbar importuje wersję z package.json (brak wpisanej na sztywno wartości w szablonie)
 // następnie tworzy commit „Wydanie vX.Y.Z”, tag `vX.Y.Z` i wypycha oba na `origin`.
 // Wypchnięcie tagu uruchamia workflow `.github/workflows/release.yml`, który buduje
 // instalatory + wersję portable i tworzy szkic (draft) Release na GitHubie.
@@ -45,7 +46,9 @@ async function promptForVersion() {
     fail('Podaj numer wersji w formacie X.Y.Z, np. `npm run release -- 0.2.0`.');
   }
 
-  const currentVersion = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8')).version;
+  const currentVersion = JSON.parse(
+    readFileSync(join(projectRoot, 'package.json'), 'utf8'),
+  ).version;
   const readlineInterface = createInterface({ input: process.stdin, output: process.stdout });
   try {
     while (true) {
@@ -128,11 +131,6 @@ const versionReplacements = [
     expectedMatches: 2,
   },
   {
-    file: 'src-tauri/tauri.conf.json',
-    pattern: /^( {2}"version": ")[^"]*(")/m,
-    expectedMatches: 1,
-  },
-  {
     file: 'src-tauri/Cargo.toml',
     pattern: /^(\[package\]\r?\n(?:(?!\[).*\r?\n)*?version = ")[^"]*(")/m,
     expectedMatches: 1,
@@ -140,11 +138,6 @@ const versionReplacements = [
   {
     file: 'src-tauri/Cargo.lock',
     pattern: /^(name = "kalkulator-hippoteczny"\r?\nversion = ")[^"]*(")/m,
-    expectedMatches: 1,
-  },
-  {
-    file: 'src/app/components/ui/topbar/topbar.component.html',
-    pattern: /(<div class="brand-sub">v)[^<]*(<\/div>)/,
     expectedMatches: 1,
   },
 ];

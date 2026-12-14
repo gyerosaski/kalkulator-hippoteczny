@@ -156,12 +156,12 @@
 
 ## Audyt 2026-09-28 — Etap 6: Dystrybucja i bezpieczeństwo Tauri
 
-- `src-tauri/capabilities/default.json` pozwala czytać i zapisywać dowolny `.json` pod `$HOME/**` — usunąć statyczny zakres fs (dialog sam dopuszcza plik wybrany przez użytkownika) i sprawdzić import oraz eksport
-- wyłączyć feature `devtools` w buildzie release (`src-tauri/Cargo.toml`)
-- auto-aktualizacje: `tauri-plugin-updater`, klucze podpisu w GitHub Secrets, `latest.json` w wydaniu
-- podpis kodu instalatora Windows (wymaga zakupu certyfikatu)
-- wersja aplikacji z jednego źródła (`package.json`) w `release.mjs` — dziś wpisywana w 6 miejscach, w tym na sztywno w topbarze
-- nie zmieniać `identifier` w `tauri.conf.json` (osierociłoby dane użytkowników w `%APPDATA%`) — opisać to w `tauri.md`
+- [x] `src-tauri/capabilities/default.json` pozwala czytać i zapisywać dowolny `.json` pod `$HOME/**` — usunięto statyczny zakres fs (dialog dopuszcza plik wybrany przez użytkownika)
+- [x] wyłączyć feature `devtools` w buildzie release (`src-tauri/Cargo.toml`)
+- [x] auto-aktualizacje: `tauri-plugin-updater` + `tauri-plugin-process`, klucze podpisu w GitHub Secrets, `latest.json` i `.sig` w wydaniu, sprawdzanie/instalacja w Ustawieniach
+- [ ] podpis kodu instalatora Windows (wymaga zakupu certyfikatu Authenticode — kroki wdrożenia opisane w `docs/technikalia/tauri.md`)
+- [x] wersja aplikacji z jednego źródła (`package.json`) w `release.mjs` — `tauri.conf.json` czyta `../package.json`, topbar/ustawienia importują wersję, skrypt synchronizuje tylko lockfile i Cargo
+- [x] nie zmieniać `identifier` w `tauri.conf.json` (osierociłoby dane użytkowników w `%APPDATA%`) — opisano w `tauri.md`
 
 ## Audyt 2026-09-28 — Etap 7: Wydajność i porządki
 

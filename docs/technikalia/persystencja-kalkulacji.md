@@ -43,11 +43,13 @@ Aplikacja działa jako desktopowa (Tauri V2). Kalkulacje przechowuje `Calculatio
 
 Deklarowane w `src-tauri/capabilities/default.json`:
 
-| Plugin   | Zakres                                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `store`  | zapis i odczyt lokalnego store                                                                                                                                |
-| `dialog` | systemowe dialogi otwarcia i zapisu pliku                                                                                                                     |
-| `fs`     | odczyt/zapis JSON oraz zapis CSV; scope zapisu: `$DOCUMENT`, `$DOWNLOAD`, `$DESKTOP`, `$HOME` dla wzorców `**/*.json` i `**/*.csv` (odczyt tylko `**/*.json`) |
+| Plugin    | Zakres                                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store`   | zapis i odczyt lokalnego store                                                                                                                                                                      |
+| `dialog`  | systemowe dialogi otwarcia i zapisu pliku                                                                                                                                                           |
+| `fs`      | odczyt/zapis JSON oraz zapis CSV; brak statycznego scope ścieżek — dozwolony plik to ten wybrany przez użytkownika w dialogu `open`/`save` (wtyczka dialog dopisuje go do scope `fs` na czas sesji) |
+| `updater` | sprawdzanie i instalowanie auto-aktualizacji (szczegóły: `docs/technikalia/tauri.md`)                                                                                                               |
+| `process` | ponowne uruchomienie aplikacji po instalacji aktualizacji                                                                                                                                           |
 
 ## Fallback przeglądarkowy (tryb dev bez Tauri)
 
