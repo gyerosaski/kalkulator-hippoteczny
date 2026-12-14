@@ -29,6 +29,11 @@ let nextDialogTitleId = 0;
   imports: [IconXComponent],
   templateUrl: './dialog.component.html',
   styleUrl: './dialog.component.scss',
+  host: {
+    /* Statyczny atrybut `title` z szablonu zostaje na hoście i wywołuje natywną
+       podpowiedź przeglądarki nad elementami potomnymi. */
+    '[attr.title]': 'null',
+  },
 })
 export class DialogComponent {
   readonly title = input<string>('');

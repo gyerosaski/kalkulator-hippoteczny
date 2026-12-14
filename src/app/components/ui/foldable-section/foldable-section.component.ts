@@ -25,6 +25,9 @@ let nextFoldableSectionId = 0;
   templateUrl: './foldable-section.component.html',
   host: {
     '[attr.id]': 'anchorId()',
+    /* Statyczny atrybut `title` z szablonu zostaje na hoście i wywołuje natywną
+       podpowiedź przeglądarki (np. „Oprocentowanie”) nad elementami potomnymi. */
+    '[attr.title]': 'null',
   },
 })
 export class FoldableSectionComponent {

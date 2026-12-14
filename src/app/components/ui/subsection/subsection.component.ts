@@ -17,6 +17,9 @@ let nextSubsectionId = 0;
   styleUrl: './subsection.component.scss',
   host: {
     '[attr.id]': 'anchorId()',
+    /* Statyczny atrybut `title` z szablonu zostaje na hoście i wywołuje natywną
+       podpowiedź przeglądarki nad elementami potomnymi. */
+    '[attr.title]': 'null',
   },
 })
 export class SubsectionComponent {

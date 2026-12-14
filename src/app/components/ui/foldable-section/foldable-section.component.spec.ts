@@ -1,6 +1,14 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { FoldableSectionComponent } from './foldable-section.component';
+
+@Component({
+  standalone: true,
+  imports: [FoldableSectionComponent],
+  template: `<ui-foldable-section title="Oprocentowanie" />`,
+})
+class FoldableSectionHostComponent {}
 
 describe('FoldableSectionComponent — dostępność', () => {
   async function createComponent() {
@@ -45,5 +53,18 @@ describe('FoldableSectionComponent — dostępność', () => {
     const checkbox = element.querySelector<HTMLInputElement>('input[type="checkbox"]');
 
     expect(checkbox?.getAttribute('aria-label')).toBe('Dane podstawowe');
+  });
+
+  it('nie zostawia natywnego atrybutu title na hoście (nie wywołuje podpowiedzi przeglądarki)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [FoldableSectionHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FoldableSectionHostComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const section = element.querySelector('ui-foldable-section') as HTMLElement;
+
+    expect(section.hasAttribute('title')).toBe(false);
+    expect(section.querySelector('.sec-title')?.textContent).toBe('Oprocentowanie');
   });
 });
