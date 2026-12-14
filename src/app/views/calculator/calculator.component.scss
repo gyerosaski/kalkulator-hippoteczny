@@ -15,9 +15,11 @@
 }
 
 .column {
+  position: relative;
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -63,6 +65,7 @@
   :host {
     display: block;
     overflow-y: auto;
+    overscroll-behavior: contain;
 
     scrollbar-width: none;
 

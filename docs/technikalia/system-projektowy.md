@@ -290,6 +290,26 @@ poniżej skrótowy przegląd grup:
 - **Toast:** komponent `ui-toast` renderuje trwały kontener live-region niezależnie od obecności
   powiadomienia, a treść pojawia się w nim dynamicznie — czytnik ekranu ogłasza komunikat.
 
+## Układ strony i przewijanie
+
+Dokument (`html`, `body`, `app-root`) ma wysokość 100% i `overflow: hidden` — główny obszar
+strony nigdy się nie przewija. `.app` wypełnia dostępną wysokość (`height: 100%`) jako flexowa
+kolumna, a przewijanie należy wyłącznie do wewnętrznych kontenerów widoków:
+
+- w kalkulatorze (desktop) niezależnie przewijają się obie kolumny (`.column`) — paski przewijania
+  są wizualnie ukryte (`scrollbar-width: none` / `::-webkit-scrollbar { display: none }`);
+- poniżej `$breakpoint-tablet-wide` przewijanie przejmuje host widoku kalkulatora (również z ukrytym
+  paskiem);
+- widoki „Twoje kalkulacje” i „Porównanie ofert” przewijają się wewnątrz własnych hostów.
+
+Kolumny kalkulatora mają `position: relative` i `overscroll-behavior: contain`. Jest to istotne
+m.in. dla elementów `.sr-only` z `position: absolute`: bez pozycjonowanego przodka ich blokiem
+zawierającym jest initial containing block, więc wychodzą poza kontener z `overflow-y: auto`
+i powiększają przewijalny obszar `html`. `overscroll-behavior: contain` blokuje też łańcuchowanie
+przewijania z kolumn do rodzica. W druku blok `@media print` przywraca `html`, `body`, `app-root`
+i kontenerom kalkulatora `height: auto` oraz `overflow: visible`, żeby harmonogram mógł łamać się
+między stronami.
+
 ## Responsywność (RWD)
 
 Aplikacja adaptuje układ do szerokości okna przez media queries `max-width`

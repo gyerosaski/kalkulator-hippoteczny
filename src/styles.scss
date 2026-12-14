@@ -8,8 +8,15 @@
 }
 html,
 body {
+  height: 100%;
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+app-root {
+  display: block;
+  height: 100%;
 }
 body {
   /* Tokeny typografii żyją w `.app` (przełączanie motywu), więc element `body`
@@ -807,6 +814,9 @@ ui-cards-group + ui-card {
     display: none !important;
   }
 
+  html,
+  body,
+  app-root,
   .app,
   app-calculator,
   app-calculator .two-column-layout,

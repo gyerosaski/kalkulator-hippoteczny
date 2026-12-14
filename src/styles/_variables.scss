@@ -180,8 +180,6 @@ $breakpoint-phone: 600px; // siatki pól i donuty w jednej kolumnie, karty zamia
     --view-pad: var(--space-6);
     --view-gap: var(--space-5);
     --list-row-pad: var(--space-3);
-
-    min-height: 100vh;
   }
 
   .app[data-density='compact'] {
