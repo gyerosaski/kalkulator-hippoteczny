@@ -72,7 +72,12 @@
                 [decimals]="2"
               />
             </ui-field>
-            <ui-field label="Skutek nadpłaty" num="1e" [inputId]="prepaymentEffectId">
+            <ui-field
+              label="Skutek nadpłaty"
+              num="1e"
+              [inputId]="prepaymentEffectId"
+              help="Niższa rata — nadpłata obniża kolejne raty, okres kredytu się nie zmienia. Skrócenie okresu — rata zostaje bez zmian, a kredyt kończy się wcześniej."
+            >
               <ui-select
                 [inputId]="prepaymentEffectId"
                 [formControl]="ruleControls.effect"
@@ -123,7 +128,12 @@
             [showShortcuts]="true"
           />
         </ui-field>
-        <ui-field label="Skutek nadpłaty" num="2d" inputId="target-installment-effect">
+        <ui-field
+          label="Skutek nadpłaty"
+          num="2d"
+          inputId="target-installment-effect"
+          help="Niższa rata — nadpłata obniża kolejne raty, okres kredytu się nie zmienia. Skrócenie okresu — rata zostaje bez zmian, a kredyt kończy się wcześniej."
+        >
           <ui-select
             inputId="target-installment-effect"
             [formControl]="targetInstallmentEffectControl"

@@ -14,6 +14,7 @@ import {
   LegendId,
   ToastVariant,
 } from '../../../model';
+import { InfoTipComponent } from '../info-tip/info-tip.component';
 import { ToastService } from '../../../services/toast/toast.service';
 import { UiStateService } from '../../../services/ui-state/ui-state.service';
 import { ColorCodeMarkerComponent } from '../color-code-marker/color-code-marker.component';
@@ -24,7 +25,7 @@ import { FormatAmountPipe } from '../../../pipes/format-amount/format-amount.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './legend.component.html',
   styleUrl: './legend.component.scss',
-  imports: [ColorCodeMarkerComponent, FormatAmountPipe],
+  imports: [ColorCodeMarkerComponent, FormatAmountPipe, InfoTipComponent],
 })
 export class LegendComponent {
   private readonly toastService = inject(ToastService);
@@ -41,6 +42,8 @@ export class LegendComponent {
   footerValue = input<number | null>(null);
   /** gotowy tekst wiersza stopki (np. sformatowane RRSO); gdy ustawiony — renderowany zamiast kwoty w zł. */
   footerValueText = input<string>('');
+  /** Podpowiedź kontekstowa przy etykiecie stopki (np. wyjaśnienie RRSO). */
+  footerHelp = input<string>('');
   activeLabel = input<string | null>(null);
   sliceHover = output<string | null>();
 

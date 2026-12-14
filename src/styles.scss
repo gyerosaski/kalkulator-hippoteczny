@@ -330,6 +330,13 @@ body {
 .inp.inp--disabled {
   opacity: var(--opacity-disabled);
 }
+/* Pole z błędem walidacji — Angular oznacza host kontrolki formularza klasą ng-invalid.
+   Nieaktywne (wyłączone) kontrolki mają status DISABLED, więc nie są wyróżniane. */
+ui-number-input.ng-invalid .inp,
+ui-month-picker.ng-invalid .inp,
+.inp.inp--invalid {
+  border-color: var(--c-int);
+}
 .inp input {
   flex: 1;
   min-width: 0;
@@ -727,6 +734,13 @@ ui-cards-group + ui-card {
   gap: var(--space-3);
 }
 
+.dialog-text {
+  font-size: var(--text-base);
+  color: var(--ink);
+  margin: 0;
+  line-height: var(--leading-relaxed);
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -742,5 +756,39 @@ ui-cards-group + ui-card {
 
   &:hover {
     background: oklch(from var(--c-int) calc(l - 0.05) c h);
+  }
+}
+
+/* Druk (i zapis do PDF) widoku „Kalkulator”: same wyniki — bez nawigacji, formularza, przycisków
+   i powiadomień; przewijane kontenery są rozwijane, a harmonogram drukowany z miesiącami. */
+@media print {
+  ui-topbar,
+  ui-toast,
+  app-calculator .column:first-child {
+    display: none !important;
+  }
+
+  .app,
+  app-calculator,
+  app-calculator .two-column-layout,
+  app-calculator .column {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  app-calculator .rows-reveal {
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+  }
+
+  app-calculator .results-stack > * {
+    margin-bottom: var(--space-4);
+  }
+
+  /* wykresy nie są dzielone między strony; długi harmonogram może się łamać */
+  app-calculator .results-stack > *:not(app-results-schedule) {
+    break-inside: avoid;
   }
 }

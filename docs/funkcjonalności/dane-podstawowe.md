@@ -48,6 +48,29 @@ ubezpieczeń, kosztów i promocji) dostępne są wszystkie skróty.
 Pojedynczy skrót jest pomijany tylko wtedy, gdy jego wartość nie jest określona (np. brak okresu
 kredytowania ukrywa „Ostatni miesiąc kredytu”).
 
+### 2.0.1. Wprowadzanie wartości liczbowych (wszystkie sekcje formularza)
+
+- Pola liczbowe przyjmują zapis polski: przecinek jest separatorem dziesiętnym, a spacje i kropki —
+  separatorami tysięcy (np. wklejone „1.234,56” albo „1 234,56 zł”). Pojedyncza kropka bez przecinka
+  jest traktowana jako separator dziesiętny. Dopiski „zł” i „%” są pomijane.
+- Tekst, który nie jest liczbą, oznacza pole czerwoną ramką i nie zmienia wartości; po opuszczeniu pola
+  wraca jego ostatnia poprawna wartość.
+- Wyczyszczenie pola w trakcie edycji nie zeruje wartości — po opuszczeniu pustego pola wraca
+  poprzednia wartość.
+- Strzałki ↑/↓ zmieniają wartość o krok (z wciśniętym Shift — o dziesięciokrotność kroku), bez
+  wychodzenia poza zakres pola:
+
+  | Pole                                                       | Krok     | Zakres |
+  | ---------------------------------------------------------- | -------- | ------ |
+  | `Wartość nieruchomości`, `Kwota kredytu`                   | 1 000 zł | od 0   |
+  | `LTV`                                                      | 1        | 0–100  |
+  | `Okres kredytowania`                                       | 1        | od 1   |
+  | `Wskaźnik referencyjny`, `Marża`, `Oprocentowanie` (stałe) | 0,05     | 0–50   |
+
+- Podpowiedzi kontekstowe (ikona informacji przy etykiecie, widoczna po najechaniu kursorem lub
+  zaznaczeniu klawiaturą) wyjaśniają pojęcia: „LTV”, „Początek spłat kapitału” (karencja),
+  „Wskaźnik referencyjny”, „Skutek nadpłaty”, a w wynikach — „RRSO”.
+
 ### 2.1. Wartość nieruchomości
 
 - Jednostka: `zł`, bez miejsc dziesiętnych.
@@ -74,7 +97,8 @@ kredytowania ukrywa „Ostatni miesiąc kredytu”).
 ### 2.4. Okres kredytowania
 
 - Wprowadzany w latach lub miesiącach (przełącznik jednostki); przechowywany zawsze w miesiącach
-  (`miesiące = round(lata × 12)`).
+  (`miesiące = round(lata × 12)`). W latach wyświetlany jest z dwoma miejscami po przecinku, gdy okres
+  nie jest pełną liczbą lat (np. 245 miesięcy = 20,42 roku).
 - Domyślna wartość startowa: `240` miesięcy (20 lat).
 - Reguły: wartość obowiązkowa, co najmniej 1 miesiąc.
 - Zależności: liczba rat równa się okresowi kredytowania; karencja wynika z odstępu między datą
@@ -118,23 +142,27 @@ bezpośrednio pod sekcją „Dane podstawowe”. Pełny opis: `docs/funkcjonalno
 
 ---
 
-## 3. Akcje globalne
+## 3. Pasek akcji kalkulacji
 
-Sekcja danych podstawowych nie ma osobnego paska akcji — globalne przyciski znajdują się w nagłówku aplikacji.
+Nad sekcjami formularza znajduje się pasek z nazwą bieżącej kalkulacji i przyciskami:
 
-### 3.1. „Wstaw domyślne”
+- **Nazwa i status** — nazwa wczytanej kalkulacji albo „Nowa kalkulacja”. Plakietka „zmodyfikowana”
+  oznacza wczytaną kalkulację z niezapisanymi zmianami, a „niezapisana” — nową kalkulację, która różni
+  się od wartości startowych.
+- **„Zapisz”** — widoczny tylko przy wczytanej kalkulacji i aktywny, gdy ma ona niezapisane zmiany;
+  zapisuje zmiany w tej kalkulacji. Toast: `Zapisano zmiany w „{nazwa}"`.
+- **„Zapisz jako”** — okno zapisu z polem nazwy (domyślnie nazwa wczytanej kalkulacji albo
+  „Kalkulacja {data}”). Gdy kalkulacja o tej nazwie istnieje, użytkownik jest pytany o nadpisanie.
+  Zapisana kalkulacja staje się kalkulacją wczytaną.
+- **„Eksportuj”** — okno eksportu, jak w widoku „Twoje kalkulacje” (zakres: parametry kalkulacji albo
+  harmonogram spłaty; format: JSON albo CSV). Harmonogramu nie można wyeksportować, gdy formularz ma
+  błędy — wyświetlany jest wtedy komunikat o błędzie.
+- **„Drukuj”** — systemowe okno druku (także zapis do PDF). Drukowane są same wyniki, bez nawigacji,
+  formularza i przycisków; harmonogram spłaty drukowany jest ze wszystkimi miesiącami.
 
-Wstawia komplet przykładowych wartości: resetuje dane podstawowe, regułę docelowej raty, prowizję za
-wcześniejszą spłatę, listę okresów oprocentowania (jeden okres — stopa zmienna, wskaźnik 7% + marża 2%),
-reguły nadpłat oraz transze (jedna transza równa kwocie kredytu), a także przykładowe koszty okołokredytowe
-(m.in. opłata za wycenę 400 zł, ubezpieczenie pomostowe +1,2% przez 6 miesięcy, ubezpieczenie
-nieruchomości 0,0008%). Akcja nie pyta o potwierdzenie.
-
-### 3.2. „Zapisz kalkulację”
-
-Otwiera okno zapisu z polem nazwy. Po zatwierdzeniu kalkulacja zostaje zapisana lokalnie; jeśli kalkulacja
-o tej nazwie już istnieje, użytkownik jest pytany o nadpisanie. Dane są zapisywane lokalnie i mogą być
-eksportowane/importowane jako JSON (szczegóły: `docs/funkcjonalności/twoje-kalkulacje.md`).
+**Autozapis:** stan formularza — wraz z informacją, która kalkulacja jest wczytana — jest zapisywany
+automatycznie i przywracany po ponownym uruchomieniu aplikacji, więc zamknięcie okna nie powoduje
+utraty niezapisanych zmian.
 
 ---
 
@@ -194,8 +222,9 @@ Walidacje obejmujące wiele pól prezentowane są jako lista błędów globalnyc
 | Reguła docelowej raty z datą „do” wcześniejszą niż „od”                                          | błąd: niepoprawny zakres dat docelowej raty                     |
 | Ujemna docelowa rata                                                                             | błąd: docelowa rata nie może być ujemna                         |
 
-Gdy formularz jest niepoprawny, panel wyników, donuty i tabela znikają, a w ich miejscu prezentowana jest
-lista błędów.
+Gdy formularz jest niepoprawny, nad wynikami prezentowana jest lista błędów, a wyniki z ostatniego
+poprawnego stanu formularza pozostają widoczne jako nieaktualne (szczegóły: `docs/funkcjonalności/walidacje.md`
+§ 8).
 
 ---
 
@@ -204,5 +233,5 @@ lista błędów.
 - Każda zmiana dowolnego pola formularza wyzwala ponowne przeliczenie.
 - Sekcje opcjonalne („Koszty okołokredytowe i promocje”, „Transze”, „Nadpłaty”) mają przełącznik włączenia.
   Gdy są wyłączone, ich dane nie wpływają na wynik (przyjmowane są wartości neutralne: zerowe ubezpieczenia,
-  brak transz, brak nadpłat).
+  brak transz, brak nadpłat), a ich pola nie są walidowane.
 - Stan zwinięcia/rozwinięcia kart z okresami oprocentowania nie jest zapamiętywany — to czysto wizualna właściwość.

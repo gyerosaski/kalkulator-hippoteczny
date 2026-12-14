@@ -20,6 +20,7 @@
         <div class="inline">
           <ui-number-input
             inputId="commission-value"
+            ariaLabel="Prowizja za udzielenie"
             [formControl]="commissionValueControl"
             [suffix]="commissionSuffix"
             [decimals]="commissionDecimals"
@@ -47,6 +48,7 @@
       <div class="row row--3">
         <ui-number-input
           inputId="appraisal-fee"
+          ariaLabel="Opłata za wycenę"
           [formControl]="appraisalFeeControl"
           suffix="zł"
           [decimals]="2"

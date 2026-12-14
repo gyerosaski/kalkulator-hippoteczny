@@ -1,7 +1,7 @@
 @if (toastService.toast(); as toast) {
   <div
     class="toast-notification"
-    role="status"
+    [attr.role]="toast.variant === ToastVariant.ERROR ? 'alert' : 'status'"
     [class.toast-notification--error]="toast.variant === ToastVariant.ERROR"
     [class.toast-notification--info]="toast.variant === ToastVariant.INFO"
   >
@@ -17,5 +17,20 @@
       }
     }
     <span>{{ toast.message }}</span>
+    @if (toast.action; as action) {
+      <button type="button" class="toast-action" (click)="toastService.runAction()">
+        {{ action.label }}
+      </button>
+    }
+    @if (toast.variant === ToastVariant.ERROR || toast.action) {
+      <button
+        type="button"
+        class="toast-close"
+        aria-label="Zamknij powiadomienie"
+        (click)="toastService.dismiss()"
+      >
+        <icon-x />
+      </button>
+    }
   </div>
 }

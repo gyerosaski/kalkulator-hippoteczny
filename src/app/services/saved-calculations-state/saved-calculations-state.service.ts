@@ -10,6 +10,9 @@ import {
 import { CalculationsStoreService } from '../calculations-store/calculations-store.service';
 import { buildUniqueCalculationName } from '../../helpers/saved-calculation-import.helper';
 import { createCalculationId } from '../../helpers/saved-calculation-identity.helper';
+import { buildSavedCalculationMetadata } from '../../helpers/saved-calculation-metadata.helper';
+import { CalculatorStateService } from '../calculator-state/calculator-state.service';
+import { FormService } from '../form/form';
 
 export function toSavedCalculation(record: SavedCalculationRecord): SavedCalculation {
   const basicData = record.data.basicData;
@@ -58,6 +61,8 @@ export function toSavedCalculation(record: SavedCalculationRecord): SavedCalcula
 @Injectable({ providedIn: 'root' })
 export class SavedCalculationsStateService {
   private readonly calculationsStore = inject(CalculationsStoreService);
+  private readonly formService = inject(FormService);
+  private readonly calculatorState = inject(CalculatorStateService);
 
   private readonly recordsSignal = signal<SavedCalculationRecord[]>([]);
   readonly records = this.recordsSignal.asReadonly();
@@ -122,6 +127,80 @@ export class SavedCalculationsStateService {
 
   async remove(id: string): Promise<void> {
     await this.calculationsStore.deleteCalculation(id);
+    await this.refreshRecords();
+  }
+
+  /** Czy istnieje zapisana kalkulacja o podanej nazwie (po odświeżeniu listy ze store'a). */
+  async hasCalculationNamed(name: string): Promise<boolean> {
+    await this.refreshRecords();
+    return this.isNameTaken(name);
+  }
+
+  /**
+   * Zapisuje bieżący formularz jako kalkulację o podanej nazwie. Istniejąca kalkulacja o tej
+   * nazwie jest nadpisywana z zachowaniem identyfikatora i daty utworzenia. Zapisana kalkulacja
+   * staje się kalkulacją wczytaną.
+   */
+  async saveCurrentFormAs(name: string): Promise<void> {
+    const records = await this.calculationsStore.listCalculations();
+    const existingRecord = records.find((record) => record.name === name);
+    const now = new Date().toISOString();
+    const formData = this.formService.form.getRawValue();
+
+    await this.calculationsStore.saveCalculation({
+      id: existingRecord?.id ?? createCalculationId(),
+      name,
+      createdAt: existingRecord?.createdAt ?? now,
+      updatedAt: now,
+      metadata: buildSavedCalculationMetadata(
+        formData,
+        this.calculatorState.results(),
+        this.formService.form.invalid,
+      ),
+      data: formData,
+    });
+    await this.refreshRecords();
+    this.formService.markAsLoadedCalculation(name);
+  }
+
+  /**
+   * Zapisuje bieżący formularz do wczytanej kalkulacji.
+   * @returns nazwa zapisanej kalkulacji albo `null`, gdy żadna nie jest wczytana lub zniknęła z listy.
+   */
+  async saveCurrentFormToLoaded(): Promise<string | null> {
+    const loadedName = this.formService.loadedCalculationName();
+    if (loadedName === null) return null;
+    const records = await this.calculationsStore.listCalculations();
+    const existingRecord = records.find((record) => record.name === loadedName);
+    if (!existingRecord) return null;
+
+    const formData = this.formService.form.getRawValue();
+    await this.calculationsStore.saveCalculation({
+      ...existingRecord,
+      updatedAt: new Date().toISOString(),
+      metadata: buildSavedCalculationMetadata(
+        formData,
+        this.calculatorState.results(),
+        this.formService.form.invalid,
+      ),
+      data: formData,
+    });
+    await this.refreshRecords();
+    this.formService.refreshLoadedCalculationSnapshot();
+    return loadedName;
+  }
+
+  /**
+   * Zapisuje ponownie rekord usuniętej kalkulacji (cofnięcie usunięcia) — z tym samym
+   * identyfikatorem; gdy nazwa jest już zajęta, dostaje unikalny wariant.
+   */
+  async restoreDeleted(record: SavedCalculationRecord): Promise<void> {
+    const records = await this.calculationsStore.listCalculations();
+    const name = buildUniqueCalculationName(
+      record.name,
+      records.map((existing) => existing.name),
+    );
+    await this.calculationsStore.saveCalculation({ ...record, name });
     await this.refreshRecords();
   }
 

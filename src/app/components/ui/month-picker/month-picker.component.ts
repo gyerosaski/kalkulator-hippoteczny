@@ -28,6 +28,8 @@ import { MonthPickerDialogComponent } from '../../../dialogs/month-picker/month-
 export class MonthPickerComponent implements ControlValueAccessor {
   valueChange = output<string>();
   inputId = input<string>('');
+  /** Etykieta dostępności, gdy pole nie ma widocznej etykiety (`ui-field`). */
+  ariaLabel = input<string>('');
   showShortcuts = input<boolean>(false);
 
   focused = signal(false);

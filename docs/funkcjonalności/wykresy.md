@@ -5,7 +5,11 @@
 - Typ: wykres kołowy (donut).
 - Dane: udział kategorii w całkowitych płatnościach — Kapitał, Odsetki, Koszty okołokredytowe, Nadpłaty.
 - **RRSO:** w stopce legendy karty prezentowana jest metryka RRSO (format `pl-PL`, 2 miejsca, sufiks `%`);
-  ukrywana, gdy wartość jest nieobliczalna. Sposób wyliczania — patrz `docs/funkcjonalności/dane-podstawowe.md` §4.1.
+  ukrywana, gdy wartość jest nieobliczalna. Przy etykiecie „RRSO” ikona informacji z podpowiedzią
+  wyjaśniającą pojęcie. Sposób wyliczania — patrz `docs/funkcjonalności/dane-podstawowe.md` §4.1.
+- **Wartości w legendzie:** kliknięcie kwoty (także klawiszem Enter lub spacją) kopiuje ją do schowka
+  i potwierdza to powiadomieniem; gdy kopiowanie się nie uda, wyświetlany jest komunikat o błędzie.
+  Pozycje z rozwijanymi składnikami (np. „Odsetki”) rozwija się kliknięciem etykiety lub z klawiatury.
 - **Kolejność pozycji:** pozycje legendy — i odpowiadające im łuki donuta — prezentowane są od
   najistotniejszej do najmniej istotnej, czyli malejąco po wartości. Ta sama reguła obowiązuje wewnątrz
   każdej rozwijanej kategorii: składowe „Kosztów okołokredytowych” i składniki „Odsetek” też układają się

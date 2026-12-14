@@ -210,3 +210,11 @@ export interface ItemPositionsErrorDetails {
 export interface OverheadCostDatesErrorDetails {
   kinds: OverheadCostKind[];
 }
+
+/** Szkic formularza kalkulatora utrwalany między uruchomieniami aplikacji. */
+export interface FormDraft {
+  data: MortgageFormRawValue;
+  loadedCalculationName: string | null;
+  /** Migawka wczytanej kalkulacji — podstawa wykrywania zmian po przywróceniu szkicu. */
+  loadedCalculationSnapshot: string | null;
+}

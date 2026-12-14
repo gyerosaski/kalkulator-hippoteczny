@@ -122,6 +122,10 @@ export class UiStateService {
         return;
       }
       const scrollToTarget = () => {
+        const focusElement =
+          target.focusElementId !== undefined
+            ? document.getElementById(target.focusElementId)
+            : null;
         const itemElement =
           target.subsectionKey !== undefined && target.itemKey !== undefined
             ? document.getElementById(
@@ -134,13 +138,14 @@ export class UiStateService {
                 formSubsectionAnchorId(target.sectionId, target.subsectionKey),
               )
             : null;
-        // element listy lub podsekcję centrujemy w widoku; samą sekcję dosuwamy do góry, żeby nie chować jej nagłówka
-        const centeredElement = itemElement ?? subsectionElement;
+        // pole, element listy lub podsekcję centrujemy w widoku; samą sekcję dosuwamy do góry, żeby nie chować jej nagłówka
+        const centeredElement = focusElement ?? itemElement ?? subsectionElement;
         if (centeredElement) {
           centeredElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
           sectionElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+        focusElement?.focus({ preventScroll: true });
         // gdy element listy zniknął (np. zmieniono nazwę), wyróżnienie spada na tytuł podsekcji
         const highlightTarget =
           target.itemKey !== undefined && itemElement === null

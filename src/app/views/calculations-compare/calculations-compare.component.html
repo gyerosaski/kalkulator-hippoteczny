@@ -140,6 +140,30 @@
       [sideA]="comparisonState.sideA()!"
       [sideB]="comparisonState.sideB()!"
     />
+  } @else {
+    <ui-empty-state heading="Wybierz dwie kalkulacje do porównania">
+      <icon-swap slot="icon" />
+      @if (savedCalculationsCount() < 2) {
+        Do porównania potrzebne są co najmniej dwie zapisane kalkulacje — zapisz je w widoku
+        „Kalkulator” przyciskiem „Zapisz jako”.
+      } @else {
+        Wybierz kalkulację bazową (A) i porównywaną (B) spośród zapisanych kalkulacji.
+      }
+      @if (savedCalculationsCount() > 0) {
+        <ng-container slot="actions">
+          @if (!comparisonState.offerA()) {
+            <button class="btn btn--ghost" type="button" (click)="openPicker(ComparisonSlot.A)">
+              Wybierz ofertę A
+            </button>
+          }
+          @if (!comparisonState.offerB()) {
+            <button class="btn btn--ghost" type="button" (click)="openPicker(ComparisonSlot.B)">
+              Wybierz ofertę B
+            </button>
+          }
+        </ng-container>
+      }
+    </ui-empty-state>
   }
 
   <app-select-offer-dialog />

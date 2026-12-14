@@ -24,6 +24,7 @@ import { IconEditComponent } from '../../icons/icon-edit/icon-edit.component';
 import { IconExportComponent } from '../../icons/icon-export/icon-export.component';
 import { IconSaveComponent } from '../../icons/icon-save/icon-save.component';
 import { IconTrashComponent } from '../../icons/icon-trash/icon-trash.component';
+import { EmptyStateComponent } from '../../ui/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-calculations-list',
@@ -48,6 +49,7 @@ import { IconTrashComponent } from '../../icons/icon-trash/icon-trash.component'
     IconSaveComponent,
     IconTrashComponent,
     BadgeComponent,
+    EmptyStateComponent,
   ],
 })
 export class CalculationsListComponent {
@@ -55,6 +57,8 @@ export class CalculationsListComponent {
   readonly activeCalculationName = input.required<string | null>();
   readonly isLoadedCalculationModified = input<boolean>(false);
   readonly hasActiveFilter = input.required<boolean>();
+  /** Lista jest wczytywana ze store'a — zamiast pustego stanu pokazywany jest komunikat ładowania. */
+  readonly isLoading = input<boolean>(false);
 
   readonly loadRequested = output<SavedCalculation>();
   readonly saveChanges = output<SavedCalculation>();

@@ -75,7 +75,14 @@ Konwencja A / B: `A` zajmuje zawsze lewą kolumnę i jest „bazą” (względem
   `Kalkulacja wczytana na zakładce „Kalkulator”`.
 - Wyczyszczenie slotu: ikona kosza na chipie (slot wraca do stanu pustego).
 - Przycisk `↔` między slotami zamienia `A ↔ B`.
-- Do pokazania sekcji wynikowych wymagane jest wypełnienie **obu** slotów.
+- Do pokazania sekcji wynikowych wymagane jest wypełnienie **obu** slotów. Do tego czasu pod paskiem
+  wyboru widoczny jest komunikat `Wybierz dwie kalkulacje do porównania`:
+  - gdy zapisane są co najmniej dwie kalkulacje — z opisem `Wybierz kalkulację bazową (A) i porównywaną
+(B) spośród zapisanych kalkulacji.` oraz przyciskami `Wybierz ofertę A` / `Wybierz ofertę B` dla
+    pustych slotów (otwierają okno wyboru),
+  - gdy zapisanych kalkulacji jest mniej niż dwie — z informacją, że do porównania potrzebne są co
+    najmniej dwie zapisane kalkulacje, które można zapisać w widoku „Kalkulator” przyciskiem
+    „Zapisz jako” (przycisk wyboru oferty pojawia się, gdy jest choć jedna zapisana kalkulacja).
 
 ### 3.2. Akcje globalne
 

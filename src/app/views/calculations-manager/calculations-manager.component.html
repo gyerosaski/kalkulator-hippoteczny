@@ -29,6 +29,7 @@
       <input
         type="text"
         placeholder="Szukaj po nazwie…"
+        aria-label="Szukaj kalkulacji po nazwie"
         [value]="searchQuery()"
         (input)="setSearchQuery($any($event.target).value)"
       />
@@ -76,6 +77,7 @@
     [activeCalculationName]="activeCalculationName()"
     [isLoadedCalculationModified]="isLoadedCalculationModified()"
     [hasActiveFilter]="hasActiveFilter()"
+    [isLoading]="isLoading()"
     (loadRequested)="loadCalculation($event)"
     (saveChanges)="saveCurrentCalculation($event)"
     (rename)="startRename($event)"
@@ -98,5 +100,6 @@
   <app-save-calculation-dialog />
   <app-rename-calculation-dialog />
   <app-delete-calculation-dialog />
+  <app-unsaved-changes-dialog />
   <app-export-calculation-dialog />
 </div>

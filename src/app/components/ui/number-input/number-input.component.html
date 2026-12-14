@@ -1,13 +1,22 @@
-<div class="inp" [class.inp--focus]="focused()" [class.inp--disabled]="disabled()">
+<div
+  class="inp"
+  [class.inp--focus]="focused()"
+  [class.inp--disabled]="disabled()"
+  [class.inp--invalid]="invalidText()"
+>
   <input
+    #inputElement
     type="text"
     inputmode="decimal"
     [attr.id]="inputId() || null"
+    [attr.aria-label]="ariaLabel() || null"
     [disabled]="disabled()"
     [value]="display()"
     (focus)="onFocus()"
-    (blur)="onBlur()"
+    (blur)="onBlur(inputElement)"
     (input)="onInput($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+    [attr.aria-invalid]="invalidText() || null"
     class="mono"
   />
   @if (suffix()) {

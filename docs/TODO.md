@@ -131,37 +131,18 @@
 - [x] komunikat błędu przy nieudanym zapisie pliku eksportu
 - [x] `dev-seed` wykluczony z buildu produkcyjnego
 
-## Audyt 2026-09-28 — Etap 2: Silnik zgodny z harmonogramami bankowymi
-
-- refaktoryzacja `CalculatorService.compute()` (~436 linii) bez zmiany wyników: resolver stopy (okres + składniki efektywne), generyczny kalkulator kosztu cyklicznego zamiast 3 skopiowanych bloków w `calcInsuranceCostForMonth`, kalkulator nadpłat, builder wiersza; nowe typy w `src/app/model`
-- dzień spłaty raty (1–28) i dzień uruchomienia kredytu w "Danych podstawowych"; odsetki naliczane za rzeczywistą liczbę dni (ACT/365) jako jedyny model — bez trybu zgodności z dotychczasowym liczeniem r/12 i bez wyboru konwencji: odsetki = saldo × r × dni między kolejnymi terminami płatności / 365, pierwsza rata proporcjonalna do liczby dni od uruchomienia, rata annuitetowa nadal ze wzoru r/12 (różnicę dni przejmuje część kapitałowa)
-- nowy model obowiązuje także dla zapisanych kalkulacji — po aktualizacji zmieniają się ich odsetki i salda (rata annuitetowa bez zmian); zapisy bez nowych pól dostają wartości domyślne dnia uruchomienia i dnia spłaty; opisać zmianę w informacji o wydaniu
-- dokumentacja: zastąpić opis odsetek `r/12` modelem ACT/365 w `harmonogram-splaty.md`, `okresy-oprocentowania.md`, `silnik-obliczeniowy.md`; nowe pola w `dane-podstawowe.md` i `walidacje.md`
-- zaokrąglenia do grosza (half-up) rat, odsetek, składek i prowizji w każdym wierszu, kapitał = rata − odsetki, ostatnia rata koryguje resztę — dziś brak zaokrągleń i suma wierszy ≠ wyświetlana suma; usunąć z `CLAUDE.md` wzmiankę o `round2()`
-- RRSO w wariancie ustawowym (harmonogram umowny bez nadpłat i docelowej raty) oraz osobna pozycja "Efektywny koszt Twojego scenariusza" uwzględniająca nadpłaty — dziś RRSO uwzględnia nadpłaty użytkownika
-- prowizja za wcześniejszą spłatę przy stopie zmiennej: tylko w pierwszych 36 miesiącach i nie więcej niż odsetki za 12 miesięcy od nadpłaconej kwoty (ustawa o kredycie hipotecznym); ostrzeżenie, gdy "Bank pobiera prowizję do" wykracza poza 36 miesięcy
-- testy referencyjne silnika przeliczone na model ACT/365 — wartości policzone ręcznie w arkuszu (tolerancja 0,01 zł na wiersz); dotychczasowe wartości r/12 z testów referencyjnych nie są zachowywane
-
-## Audyt 2026-09-28 — Etap 3: Persystencja pod publiczne wydania
-
-- `schemaVersion` w zapisanej kalkulacji i eksporcie oraz łańcuch migracji vN→vN+1 (`src/app/helpers/saved-calculation-migrations.helper.ts`) uruchamiany przy odczycie store'a i przy imporcie; migracja v1→v2 uzupełnia pola dodane w Etapie 2 (dzień uruchomienia, dzień spłaty) wartościami domyślnymi
-- REGRESJA: `calculation.schema.json` nie jest używany w runtime (mimo odhaczonej wyżej pozycji o walidacji schematem), import sprawdza tylko `name`/`createdAt`/`data` — walidować import schematem (ajv), dialog `src/app/dialogs/import-validation` z listą niepoprawnych pól, rozróżnić "plik nie jest poprawnym JSON-em" od "brak rekordów"
-- `FormService.loadFromFile`/`loadFromSavedCalculation`: defensywne odczyty (dziś TypeError na niepoprawnym pliku), odbudowa FormArray z `emitEvent: false` i jedno `updateValueAndValidity()` na końcu (dziś przeliczenie przy każdym dodanym wierszu)
-- ustawienia: `ThemeService`, `DensityService` i `PixelHippoService` niezależnie czytają i scalają `settings.json` i przy pierwszym uruchomieniu nadpisują sobie zmiany — jeden serwis ładujący ustawienia raz i wspólna kolejka zapisów
-- aktualizacja `persystencja-kalkulacji.md` (wersjonowanie, migracje; usunąć nieaktualne `data: unknown`, `note`) i `tauri.md` (zakres fs obejmuje też `.csv`, usunąć wzmiankę o chart.js)
-
 ## Audyt 2026-09-28 — Etap 4: UX — błędy, bezpieczeństwo pracy, wprowadzanie danych
 
-- panel błędów budowany ze wszystkich niepoprawnych kontrolek — dziś błędy pól (LTV ≤ 100, stopy ≤ 50, wartości nieujemne, wymagane miesiące) nie mają komunikatu i panel potrafi pokazać "0 błędów" przy ukrytych wynikach; kliknięcie błędu przewija do pola (`UiStateService.revealFormSection`, `form-navigation.helper.ts`); `aria-invalid` i klasa `.is-invalid` w `ui-field`
-- pola wyłączonych sekcji "Koszty okołokredytowe i promocje" oraz "Nadpłaty" nadal blokują wyniki — uogólnić `syncTranchesFieldsEnabledState` na wszystkie sekcje opcjonalne
-- przy niepoprawnym formularzu pokazywać ostatnie poprawne wyniki przygaszone, z banerem "Wyniki nieaktualne — popraw N błędów", zamiast je ukrywać; zaktualizować § 8 `walidacje.md`
-- dialog niezapisanych zmian (`src/app/dialogs/unsaved-changes`) przy "Wczytaj" i "Nowa kalkulacja", gdy formularz jest zmodyfikowany; obsługa zamykania okna (Tauri `onCloseRequested`, `beforeunload` w wersji web); autozapis szkicu formularza przywracany przy starcie
-- "Zapisz" / "Zapisz jako" oraz badge wczytanej kalkulacji ze stanem "Zmodyfikowana" w widoku "Kalkulator" — dziś zapis możliwy tylko z "Twoich kalkulacji"; po "Zapisz jako" nowa kalkulacja nie jest oznaczana jako wczytana
-- cofanie usunięcia kalkulacji: toast z akcją "Cofnij" (~6 s, miękkie usunięcie); toasty błędów nie znikają automatycznie
-- `NumberInputComponent`: parser polskiego formatu (dziś wklejone "1.234,56" daje 1,234, bo `replace(',', '.')` zamienia tylko pierwszy przecinek), puste pole → `null` zamiast 0, `min`/`max`/`step` i strzałki ↑/↓, stan błędu dla nieparsowalnego tekstu; okres w latach z 2 miejscami po przecinku (dziś 245 mies. wyświetla się jako "20")
-- pomoc kontekstowa (`icon-info` z podpowiedzią) przy LTV, RRSO, wskaźniku referencyjnym, skutku nadpłaty, karencji i konwencji odsetek; brakujące etykiety pól prowizji, wyceny, daty "od" okresu oprocentowania i wyszukiwarki
-- puste stany: lista bez zapisanych kalkulacji nie powinna sugerować "Zmień filtry…"; wykorzystać `isLoading` (dziś przy ładowaniu miga pusty stan); porównanie ofert przed wybraniem obu ofert pokazuje pusty ekran
-- eksport harmonogramu (CSV/JSON) bezpośrednio z widoku "Kalkulator" oraz arkusz `@media print` do druku/PDF
+- [x] panel błędów z błędami pojedynczych pól; kliknięcie błędu przewija formularz do pola i ustawia na nim kursor; czerwona ramka pola z błędem
+- [x] pola wyłączonych sekcji opcjonalnych nie są walidowane
+- [x] przy błędach formularza ostatnie poprawne wyniki pozostają widoczne jako nieaktualne (przygaszone)
+- [x] dialog niezapisanych zmian przy "Wczytaj" i "Nowa kalkulacja"; autozapis szkicu formularza przywracany przy starcie
+- [x] pasek akcji w widoku "Kalkulator": nazwa i status kalkulacji, "Zapisz", "Zapisz jako" (zapisana kalkulacja staje się wczytaną), "Eksportuj", "Drukuj"
+- [x] cofanie usunięcia kalkulacji w powiadomieniu ("Cofnij"); powiadomienia o błędach nie znikają same
+- [x] pole liczbowe: polski format liczb, stan błędu dla tekstu, puste pole nie zeruje wartości, strzałki ↑/↓ z krokiem; okres w latach z 2 miejscami po przecinku
+- [x] podpowiedzi przy LTV, początku spłat kapitału, wskaźniku referencyjnym, skutku nadpłaty i RRSO; brakujące etykiety pól
+- [x] puste stany listy kalkulacji (wczytywanie, brak zapisów, brak wyników wyszukiwania) i porównania ofert
+- [x] eksport z widoku "Kalkulator" oraz arkusz druku wyników
 
 ## Audyt 2026-09-28 — Etap 5: Dostępność i motywy
 

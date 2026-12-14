@@ -20,7 +20,12 @@
             <ng-container slot="header">
               <span class="muted small">od</span>
               <div class="rate-period-from">
-                <ui-month-picker [formControl]="period.controls.from" [showShortcuts]="true" />
+                <ui-month-picker
+                  [inputId]="'rate-period-' + $index + '-from'"
+                  [formControl]="period.controls.from"
+                  [showShortcuts]="true"
+                  [ariaLabel]="'Okres ' + ($index + 1) + ' — data początku'"
+                />
               </div>
             </ng-container>
           }
@@ -33,12 +38,20 @@
               />
             </ui-field>
             @if (period.controls.rateType.value === RateType.VARIABLE) {
-              <ui-field num="9a" label="Wskaźnik referencyjny" [inputId]="referenceIndexId">
+              <ui-field
+                num="9a"
+                label="Wskaźnik referencyjny"
+                [inputId]="referenceIndexId"
+                help="Zmienna część oprocentowania, np. WIBOR lub WIRON. Oprocentowanie kredytu to wskaźnik referencyjny powiększony o marżę banku."
+              >
                 <ui-number-input
                   [inputId]="referenceIndexId"
                   [formControl]="period.controls.referenceIndex"
                   suffix="%"
                   [decimals]="2"
+                  [step]="0.05"
+                  [min]="0"
+                  [max]="50"
                 />
               </ui-field>
               <ui-field num="9b" label="Marża" [inputId]="marginId">
@@ -47,6 +60,9 @@
                   [formControl]="period.controls.margin"
                   suffix="%"
                   [decimals]="2"
+                  [step]="0.05"
+                  [min]="0"
+                  [max]="50"
                 />
               </ui-field>
             }
@@ -87,6 +103,9 @@
                   [formControl]="period.controls.nominalRate"
                   suffix="%"
                   [decimals]="2"
+                  [step]="0.05"
+                  [min]="0"
+                  [max]="50"
                 />
               }
             </ui-field>

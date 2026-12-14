@@ -2,6 +2,7 @@
   <input
     type="month"
     [attr.id]="inputId() || null"
+    [attr.aria-label]="ariaLabel() || null"
     [disabled]="disabled()"
     [value]="_value()"
     class="mono"

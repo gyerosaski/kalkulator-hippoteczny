@@ -253,23 +253,6 @@ export interface YearGroup {
   rows: ScheduleRow[];
 }
 
-export enum FormErrorSection {
-  BASIC_DATA = 'Dane podstawowe',
-  RATE_PERIODS = 'Oprocentowanie',
-  TRANCHES = 'Transze',
-  PREPAYMENTS = 'Nadpłaty',
-  OVERHEAD_COSTS = 'Koszty okołokredytowe i promocje',
-}
-
-export interface FormError {
-  section: FormErrorSection;
-  message: string;
-  detail?: string;
-  fieldNum?: string;
-  fieldLabel: string;
-  fieldId: string;
-}
-
 export enum ColorCodeArea {
   CAPITAL = 'CAPITAL',
   INTEREST = 'INTEREST',

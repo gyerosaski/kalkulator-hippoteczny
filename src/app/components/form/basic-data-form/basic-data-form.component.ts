@@ -79,6 +79,12 @@ export class BasicDataFormComponent {
       : months;
   }
 
+  /** Okres w latach, który nie jest pełną liczbą lat (np. 245 mies. = 20,42 lat), ma 2 miejsca po przecinku. */
+  get loanPeriodDecimals(): number {
+    const months = this.basicData.controls.loanPeriod.value;
+    return this.loanPeriodUnitControl.value === LoanPeriodUnit.YEARS && months % 12 !== 0 ? 2 : 0;
+  }
+
   onLoanPeriodValueChanged(val: number): void {
     const months =
       this.loanPeriodUnitControl.value === LoanPeriodUnit.YEARS

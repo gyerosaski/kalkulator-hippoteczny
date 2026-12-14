@@ -1,0 +1,21 @@
+<ui-dialog
+  title="Niezapisane zmiany"
+  [size]="DialogSize.SMALL"
+  [variant]="DialogVariant.DANGER"
+  (closed)="handleClosed()"
+>
+  <div class="dialog-body">
+    <p class="dialog-text">
+      @if (calculationName(); as name) {
+        Kalkulacja <b>„{{ name }}”</b> ma niezapisane zmiany.
+      } @else {
+        Bieżąca kalkulacja nie została zapisana.
+      }
+      Jeśli przejdziesz dalej, zmiany zostaną utracone.
+    </p>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn--ghost" type="button" (click)="dismiss()">Anuluj</button>
+    <button class="btn btn--danger" type="button" (click)="closeWith(true)">Porzuć zmiany</button>
+  </div>
+</ui-dialog>

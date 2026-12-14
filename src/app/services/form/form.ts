@@ -28,6 +28,7 @@ import {
   BasicDataFormGroup,
   CapitalAfterLoanEndErrorDetails,
   CapitalBeforeLastTrancheErrorDetails,
+  FormDraft,
   ItemPositionsErrorDetails,
   OverheadCostDatesErrorDetails,
   MortgageFormGroup,
@@ -324,7 +325,17 @@ export class FormService {
 
   readonly loadedCalculationName = signal<string | null>(null);
   private readonly loadedCalculationSnapshot = signal<string | null>(null);
+  /** Migawka formularza nowej (niezapisanej) kalkulacji — punkt odniesienia dla niezapisanych zmian. */
+  private readonly newCalculationSnapshot = signal<string>('');
+  private readonly currentFormSnapshot: Signal<string>;
   readonly isLoadedCalculationModified: Signal<boolean>;
+  /**
+   * Formularz różni się od ostatnio wczytanej/zapisanej kalkulacji albo — gdy żadna nie jest
+   * wczytana — od stanu nowej kalkulacji. Wczytanie innej kalkulacji porzuciłoby te zmiany.
+   */
+  readonly hasUnsavedChanges: Signal<boolean>;
+  /** Stan szkicu formularza utrwalany między uruchomieniami aplikacji. */
+  readonly draftState: Signal<FormDraft>;
 
   constructor() {
     this.form.controls.basicData.controls.startDate.valueChanges.subscribe((newDate) => {
@@ -335,20 +346,37 @@ export class FormService {
     this.form.controls.tranches.controls.enabled.valueChanges.subscribe((enabled) =>
       this.syncTranchesFieldsEnabledState(enabled),
     );
-    this.syncTranchesFieldsEnabledState(this.form.controls.tranches.controls.enabled.value);
+    this.form.controls.overheadCosts.controls.enabled.valueChanges.subscribe((enabled) =>
+      this.syncSectionFieldsEnabledState(this.overheadCostsSection, enabled),
+    );
+    this.form.controls.prepayments.controls.enabled.valueChanges.subscribe((enabled) =>
+      this.syncSectionFieldsEnabledState(this.prepaymentsSection, enabled),
+    );
+    this.syncAllSectionsEnabledState();
 
-    const currentFormSnapshot = toSignal(
+    this.currentFormSnapshot = toSignal(
       this.form.valueChanges.pipe(
         startWith(null),
         map(() => JSON.stringify(this.form.getRawValue())),
       ),
       { requireSync: true },
     );
+    this.newCalculationSnapshot.set(this.currentFormSnapshot());
 
     this.isLoadedCalculationModified = computed(() => {
       const snapshot = this.loadedCalculationSnapshot();
-      return snapshot !== null && currentFormSnapshot() !== snapshot;
+      return snapshot !== null && this.currentFormSnapshot() !== snapshot;
     });
+    this.hasUnsavedChanges = computed(() =>
+      this.loadedCalculationName() !== null
+        ? this.isLoadedCalculationModified()
+        : this.currentFormSnapshot() !== this.newCalculationSnapshot(),
+    );
+    this.draftState = computed(() => ({
+      data: this.formValue(),
+      loadedCalculationName: this.loadedCalculationName(),
+      loadedCalculationSnapshot: this.loadedCalculationSnapshot(),
+    }));
   }
 
   get ratePeriodsArray(): FormArray<FormGroup<RatePeriodFormGroup>> {
@@ -650,6 +678,29 @@ export class FormService {
     });
   }
 
+  /**
+   * Wyłączona sekcja opcjonalna nie wpływa na wynik, więc jej pola są wyłączane — ich błędy
+   * nie blokują wtedy formularza (wartości pozostają w migawce `getRawValue()`).
+   */
+  private syncSectionFieldsEnabledState(
+    section:
+      | FormGroup<ToggleableSectionFormGroup<OverheadCostsFormGroup>>
+      | FormGroup<ToggleableSectionFormGroup<PrepaymentsFieldsFormGroup>>,
+    enabled: boolean,
+  ): void {
+    if (enabled) {
+      section.controls.fields.enable({ emitEvent: false });
+    } else {
+      section.controls.fields.disable({ emitEvent: false });
+    }
+  }
+
+  private syncAllSectionsEnabledState(): void {
+    this.syncTranchesFieldsEnabledState(this.isTranchesEnabled);
+    this.syncSectionFieldsEnabledState(this.overheadCostsSection, this.isOverheadCostsEnabled);
+    this.syncSectionFieldsEnabledState(this.prepaymentsSection, this.isPrepaymentEnabled);
+  }
+
   clearFormArrayExceptFirst(formArray: FormArray): void {
     while (formArray.length > 1) {
       formArray.removeAt(formArray.length - 1);
@@ -658,6 +709,7 @@ export class FormService {
 
   addPrepaymentRule(): void {
     this.prepaymentRulesArray.push(this.createPrepaymentRuleGroup());
+    this.syncSectionFieldsEnabledState(this.prepaymentsSection, this.isPrepaymentEnabled);
     this.form.updateValueAndValidity();
   }
 
@@ -669,6 +721,7 @@ export class FormService {
 
   addAdditionalCost(): void {
     this.additionalCostsArray.push(this.createAdditionalCostGroup());
+    this.syncSectionFieldsEnabledState(this.overheadCostsSection, this.isOverheadCostsEnabled);
     this.form.updateValueAndValidity();
   }
 
@@ -718,8 +771,11 @@ export class FormService {
     this.prepaymentRulesArray.clear();
     this.prepaymentRulesArray.push(this.createPrepaymentRuleGroup());
     this.form.reset();
+    this.syncAllSectionsEnabledState();
+    this.form.updateValueAndValidity();
     this.loadedCalculationName.set(null);
     this.loadedCalculationSnapshot.set(null);
+    this.newCalculationSnapshot.set(JSON.stringify(this.form.getRawValue()));
     this.uiStateService.resetCalculationViewState();
   }
 
@@ -732,6 +788,21 @@ export class FormService {
 
   refreshLoadedCalculationSnapshot(): void {
     this.loadedCalculationSnapshot.set(JSON.stringify(this.form.getRawValue()));
+  }
+
+  /** Oznacza bieżący formularz jako wczytaną kalkulację o podanej nazwie (np. po „Zapisz jako”). */
+  markAsLoadedCalculation(name: string): void {
+    this.loadedCalculationName.set(name);
+    this.refreshLoadedCalculationSnapshot();
+  }
+
+  /** Przywraca szkic formularza z poprzedniej sesji (wraz z informacją o wczytanej kalkulacji). */
+  restoreDraft(draft: FormDraft): void {
+    this.loadFromFile(draft.data);
+    this.loadedCalculationName.set(draft.loadedCalculationName);
+    this.loadedCalculationSnapshot.set(
+      draft.loadedCalculationName !== null ? draft.loadedCalculationSnapshot : null,
+    );
   }
 
   loadFromFile(data: MortgageFormRawValue): void {
@@ -768,7 +839,7 @@ export class FormService {
     ).forEach((group) => this.additionalCostsArray.push(group));
 
     this.form.patchValue(data);
-    this.syncTranchesFieldsEnabledState(this.isTranchesEnabled);
+    this.syncAllSectionsEnabledState();
     this.form.updateValueAndValidity();
   }
 }

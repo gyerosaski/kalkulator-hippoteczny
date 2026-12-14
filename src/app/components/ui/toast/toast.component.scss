@@ -29,3 +29,40 @@
     color: var(--accent-mist-deep);
   }
 }
+
+.toast-action {
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: var(--accent-deep);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+}
+
+.toast-close {
+  display: inline-flex;
+  padding: var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  color: var(--muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+
+.toast-action:focus-visible,
+.toast-close:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 1px;
+}

@@ -17,10 +17,11 @@ Formularz kalkulatora podlega dwóm rodzajom walidacji:
   daty uruchomienia kredytu).
 
 Sekcje opcjonalne (`Transze`, `Nadpłaty`, `Koszty okołokredytowe i promocje`) są walidowane
-wyłącznie, gdy są włączone.
+wyłącznie, gdy są włączone — pola wyłączonej sekcji nie są sprawdzane, a ich wartości nie wpływają
+na wynik.
 
-Gdy formularz jest niepoprawny, panel wyników, wykresy i tabela harmonogramu znikają, a w ich
-miejscu prezentowana jest lista błędów (patrz § 8).
+Gdy formularz jest niepoprawny, nad wynikami prezentowana jest lista błędów, a wyniki z ostatniego
+poprawnego stanu formularza pozostają widoczne jako nieaktualne (patrz § 8).
 
 ---
 
@@ -153,8 +154,22 @@ przedział, dlatego zdarzenia datowane poza nim są zgłaszane jako błąd.
 
 ## 8. Zachowanie formularza przy błędach
 
-- Gdy formularz jest niepoprawny, panel wyników, wykresy i tabela harmonogramu znikają,
-  a w ich miejscu prezentowana jest lista błędów.
-- Błędy są pogrupowane według sekcji formularza, której dotyczą.
+- Gdy formularz jest niepoprawny, w kolumnie wyników prezentowana jest lista błędów z nagłówkiem
+  „Popraw N błędów, aby zaktualizować wyniki”. Pod nią pozostają wyniki z ostatniego poprawnego stanu
+  formularza — przygaszone i nieinteraktywne, z informacją, że nie uwzględniają bieżących zmian.
+  Jeśli formularz nie był jeszcze poprawny, zamiast wyników widoczna jest tylko lista błędów
+  („Popraw N błędów, aby zobaczyć harmonogram”).
+- Lista obejmuje błędy walidacji krzyżowych (§ 7) oraz błędy pojedynczych pól (§ 2–6). Błąd pola
+  zawiera etykietę pola — dla pozycji list z numerem pozycji, np. „Okres 2 · Marża” — i komunikat:
+  - pole obowiązkowe bez wartości → „Uzupełnij to pole.”,
+  - wartość ujemna tam, gdzie wymagana jest nieujemna → „Wartość nie może być ujemna.”,
+  - wartość zerowa tam, gdzie wymagana jest dodatnia → „Wartość musi być większa od zera.”,
+  - przekroczone maksimum → „Wartość nie może być większa niż N.”.
+- Błędy są pogrupowane według sekcji formularza, której dotyczą (Dane podstawowe, Oprocentowanie,
+  Transze, Nadpłaty, Koszty okołokredytowe i promocje).
+- Kliknięcie błędu rozwija właściwą sekcję (i podsekcję), przewija formularz do pola i ustawia
+  na nim kursor.
+- Pole z błędem ma czerwoną ramkę. Pole liczbowe z tekstem, który nie jest liczbą, jest oznaczane
+  tak samo, a po opuszczeniu pola wraca jego ostatnia poprawna wartość.
 - Każda zmiana dowolnego pola wyzwala ponowną walidację i — przy poprawnych danych —
-  ponowne przeliczenie oraz przywrócenie panelu wyników.
+  ponowne przeliczenie oraz aktualizację wyników.

@@ -4,6 +4,9 @@
       <span class="field-num">{{ num() }}</span>
     }
     <span>{{ label() }}</span>
+    @if (help()) {
+      <ui-info-tip [text]="help()" [subject]="label()" />
+    }
   </label>
   <ng-content />
   @if (hint()) {

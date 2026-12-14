@@ -1,5 +1,36 @@
 <div class="two-column-layout">
   <div class="column" #formColumn (scroll)="onFormColumnScroll(formColumn.scrollTop)">
+    <ui-action-bar class="calculator-actions">
+      <div slot="start" class="calculator-title">
+        <span class="calculator-name">{{ loadedCalculationName() ?? 'Nowa kalkulacja' }}</span>
+        @if (loadedCalculationName()) {
+          @if (isLoadedCalculationModified()) {
+            <ui-badge label="zmodyfikowana" [variant]="BadgeVariant.RED" />
+          }
+        } @else if (hasUnsavedChanges()) {
+          <ui-badge label="niezapisana" [variant]="BadgeVariant.NEUTRAL" />
+        }
+      </div>
+      <ng-container slot="end">
+        @if (loadedCalculationName()) {
+          <button
+            class="btn btn--primary"
+            type="button"
+            [disabled]="!isLoadedCalculationModified()"
+            (click)="save()"
+          >
+            <icon-save />
+            Zapisz
+          </button>
+        }
+        <button class="btn btn--ghost" type="button" (click)="saveAs()">Zapisz jako</button>
+        <button class="btn btn--ghost" type="button" (click)="export()">
+          <icon-export />
+          Eksportuj
+        </button>
+        <button class="btn btn--ghost" type="button" (click)="print()">Drukuj</button>
+      </ng-container>
+    </ui-action-bar>
     <app-basic-data-form />
     <app-rate-periods-form />
     <app-tranches-form />
@@ -8,8 +39,17 @@
   </div>
 
   <div class="column" #resultsColumn (scroll)="onResultsColumnScroll(resultsColumn.scrollTop)">
-    @if (results(); as resultsValue) {
-      @if (yearlyGroups()?.length) {
+    @let resultsValue = results();
+    @let hasSchedule = !!yearlyGroups()?.length;
+    @if (resultsAreStale() || !resultsValue || !hasSchedule) {
+      <app-results-errors [hasStaleResults]="!!resultsValue && hasSchedule" />
+    }
+    @if (resultsValue && hasSchedule) {
+      <div
+        class="results-stack"
+        [class.results-stack--stale]="resultsAreStale()"
+        [attr.inert]="resultsAreStale() ? '' : null"
+      >
         <app-results-donut-chart-total [results]="resultsValue" [followsMonthSelection]="false" />
         <app-results-donut-chart-installment
           [results]="resultsValue"
@@ -27,11 +67,10 @@
           <app-results-rate-chart [results]="resultsValue" />
         }
         <app-results-schedule [yearlyGroups]="yearlyGroups()" [results]="resultsValue" />
-      } @else {
-        <app-results-errors />
-      }
-    } @else {
-      <app-results-errors />
+      </div>
     }
   </div>
 </div>
+
+<app-save-calculation-dialog />
+<app-export-calculation-dialog />

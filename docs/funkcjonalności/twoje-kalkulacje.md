@@ -22,11 +22,11 @@ techniczne warstwy persystencji — `docs/technikalia/persystencja-kalkulacji.md
 
 #### 2.2 Przyciski akcji globalnych
 
-| Przycisk           | Działanie                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `Nowa kalkulacja`  | przejście do kalkulatora z pustym formularzem                                                |
-| `Importuj`         | import kalkulacji z pliku JSON — pojedynczej lub tablicy (dialog systemowy — patrz sekcja 9) |
-| `Porównaj wybrane` | placeholder UI — nie wdrożone w bieżącej wersji                                              |
+| Przycisk          | Działanie                                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Nowa kalkulacja` | przejście do kalkulatora z formularzem nowej kalkulacji; gdy bieżący formularz ma niezapisane zmiany — najpierw okno potwierdzenia (sekcja 7.4) |
+| `Zapisz jako`     | zapisuje bieżący formularz kalkulatora pod podaną nazwą (gdy nazwa jest zajęta — pytanie o nadpisanie); zapisana kalkulacja staje się wczytaną  |
+| `Importuj`        | import kalkulacji z pliku JSON — pojedynczej lub tablicy (dialog systemowy — patrz sekcja 9)                                                    |
 
 ---
 
@@ -97,14 +97,13 @@ samą nazwą oraz przy utworzeniu nowej kalkulacji.
 
 ### 5. Stan pusty
 
-Wyświetlany, gdy po zastosowaniu filtrów i wyszukiwania nie pozostaje żaden rekord.
+Zamiast tabeli wyświetlany jest jeden z trzech komunikatów:
 
-| Element                   | Treść                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| Ikona                     | stylizowana ikona kalendarza                                                         |
-| Tytuł                     | `Brak pasujących kalkulacji`                                                         |
-| Opis                      | `Zmień filtry albo wyczyść pole szukania, aby zobaczyć wszystkie zapisane warianty.` |
-| Przycisk `Wyczyść filtry` | widoczny tylko gdy aktywny filtr lub niepuste pole wyszukiwania; zeruje oba          |
+| Sytuacja                                     | Tytuł                                    | Opis / akcja                                                                                                                   |
+| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| trwa wczytywanie listy                       | `Wczytywanie kalkulacji…`                | —                                                                                                                              |
+| wyszukiwanie nie pasuje do żadnej kalkulacji | `Brak pasujących kalkulacji`             | `Zmień frazę wyszukiwania albo wyczyść pole szukania, aby zobaczyć wszystkie zapisane kalkulacje.` + przycisk `Wyczyść filtry` |
+| brak zapisanych kalkulacji                   | `Nie masz jeszcze zapisanych kalkulacji` | `Przygotuj kalkulację w widoku „Kalkulator” i zapisz ją przyciskiem „Zapisz jako” albo zaimportuj plik z kalkulacjami.`        |
 
 ---
 
@@ -112,8 +111,10 @@ Wyświetlany, gdy po zastosowaniu filtrów i wyszukiwania nie pozostaje żaden r
 
 #### 6.1 Przycisk `Wczytaj`
 
-- Ładuje pełny zestaw parametrów kalkulacji do formularza kalkulatora.
-- Po wczytaniu wyświetla toast: `Wczytano „{nazwa}" do kalkulatora`.
+- Ładuje pełny zestaw parametrów kalkulacji do formularza kalkulatora i przechodzi do widoku „Kalkulator”.
+- Gdy bieżący formularz ma niezapisane zmiany, najpierw wyświetlane jest okno potwierdzenia
+  (sekcja 7.4); „Anuluj” pozostawia formularz bez zmian.
+- Po wczytaniu wyświetla toast: `Wczytano kalkulację „{nazwa}"`.
 
 #### 6.2 Menu `⋯` (więcej akcji)
 
@@ -150,12 +151,13 @@ Przy zapisaniu zmian zachowywana jest oryginalna data utworzenia, a aktualizowan
 
 #### 7.2 Modal potwierdzenia usunięcia
 
-| Element                          | Zachowanie                                               |
-| -------------------------------- | -------------------------------------------------------- |
-| Podsumowanie                     | kwota kredytu · okres · oprocentowanie · data utworzenia |
-| Przycisk `Usuń kalkulację`       | destrukcyjny (czerwony); trwale usuwa rekord             |
-| `Anuluj` / `Escape` / klik w tło | zamyka bez usunięcia                                     |
-| Toast po usunięciu               | `Usunięto kalkulację „{nazwa}"`                          |
+| Element                          | Zachowanie                                                               |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| Podsumowanie                     | kwota kredytu · okres · oprocentowanie · data utworzenia                 |
+| Treść                            | informacja, że usunięcie można cofnąć przez kilka sekund w powiadomieniu |
+| Przycisk `Usuń kalkulację`       | destrukcyjny (czerwony); usuwa rekord                                    |
+| `Anuluj` / `Escape` / klik w tło | zamyka bez usunięcia                                                     |
+| Toast po usunięciu               | `Usunięto kalkulację „{nazwa}"` z akcją `Cofnij` (sekcja 8)              |
 
 #### 7.3 Okno konfiguratora eksportu
 
@@ -175,19 +177,36 @@ Zawartość zapisywanych plików:
 - `Harmonogram spłaty` + `CSV` — pełny harmonogram spłaty (miesiąc, rata, kapitał, odsetki, oprocentowanie, nadpłata, prowizja, pozostało do spłaty, koszty dodatkowe, łącznie).
 - `Harmonogram spłaty` + `JSON` — pełny harmonogram spłaty jako tablica wierszy (te same dane co wariant `CSV`).
 
-#### 7.4 Priorytet klawisza Escape
+#### 7.4 Modal niezapisanych zmian
 
-1. Aktywny modal zmiany nazwy → zamknij go.
-2. W przeciwnym razie aktywny modal usunięcia → zamknij go.
-3. W przeciwnym razie aktywne okno konfiguratora eksportu → zamknij je.
-4. W przeciwnym razie → zamknij menu ⋯.
+Wyświetlany przed operacją, która zastąpiłaby bieżący formularz (`Wczytaj`, `Nowa kalkulacja`), gdy
+formularz ma niezapisane zmiany — wczytana kalkulacja została zmodyfikowana albo nowa kalkulacja różni
+się od wartości startowych.
+
+| Element                          | Zachowanie                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Treść                            | `Kalkulacja „{nazwa}” ma niezapisane zmiany.` albo `Bieżąca kalkulacja nie została zapisana.` + ostrzeżenie o utracie zmian |
+| Przycisk `Porzuć zmiany`         | destrukcyjny (czerwony); kontynuuje operację                                                                                |
+| `Anuluj` / `Escape` / klik w tło | przerywa operację, formularz pozostaje bez zmian                                                                            |
+
+#### 7.5 Priorytet klawisza Escape
+
+1. Aktywny modal niezapisanych zmian → zamknij go (operacja zostaje przerwana).
+2. Aktywny modal zmiany nazwy → zamknij go.
+3. W przeciwnym razie aktywny modal usunięcia → zamknij go.
+4. W przeciwnym razie aktywne okno konfiguratora eksportu → zamknij je.
+5. W przeciwnym razie → zamknij menu ⋯.
 
 ---
 
 ### 8. Toast (powiadomienie)
 
 - Wyświetlany po każdej akcji: wczytanie, zapisanie zmian, zmiana nazwy, duplikacja, usunięcie.
-- Znika automatycznie po ~3,2 s.
+- Powiadomienie o powodzeniu znika automatycznie po ~3,2 s.
+- Powiadomienie z akcją (np. `Cofnij` po usunięciu) znika po ~6 s; akcja zamyka powiadomienie.
+  `Cofnij` przywraca usuniętą kalkulację (gdy jej nazwa została w międzyczasie zajęta — pod unikalną
+  nazwą z sufiksem „ — kopia”) i wyświetla `Przywrócono kalkulację „{nazwa}"`.
+- Powiadomienie o błędzie (np. nieudany zapis pliku) nie znika samo — zamyka się je przyciskiem `×`.
 - Nowe powiadomienie natychmiast zastępuje poprzednie.
 
 ---

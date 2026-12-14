@@ -101,7 +101,12 @@
   </ul>
   @if (footerLabel()) {
     <div class="legend-footer">
-      <span class="leg-lab">{{ footerLabel() }}</span>
+      <span class="leg-lab">
+        {{ footerLabel() }}
+        @if (footerHelp()) {
+          <ui-info-tip [text]="footerHelp()" [subject]="footerLabel()" />
+        }
+      </span>
       @if (footerValueText()) {
         <button
           type="button"

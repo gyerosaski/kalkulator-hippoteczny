@@ -7,11 +7,16 @@
       <div class="err-hero-tag">FORMULARZ WYMAGA POPRAWEK</div>
       <h2 class="err-hero-title">
         Popraw <span class="err-hero-count">{{ totalLabel() }}</span
-        >, aby zobaczyć harmonogram
+        >, aby {{ hasStaleResults() ? 'zaktualizować wyniki' : 'zobaczyć harmonogram' }}
       </h2>
       <p class="err-hero-sub">
-        Wykresy, podsumowanie i tabela spłat pojawią się tutaj, gdy formularz po lewej będzie
-        kompletny i spójny.
+        @if (hasStaleResults()) {
+          Poniżej ostatnie poprawne wyniki — nie uwzględniają bieżących zmian w formularzu.
+        } @else {
+          Wykresy, podsumowanie i tabela spłat pojawią się tutaj, gdy formularz po lewej będzie
+          kompletny i spójny.
+        }
+        Kliknij błąd, aby przejść do pola w formularzu.
       </p>
     </div>
   </div>
@@ -25,24 +30,31 @@
         </div>
         <ul class="err-list">
           @for (err of g.items; track $index) {
-            <li class="err-row">
-              <span class="err-row-bullet" aria-hidden="true">
-                <icon-warning-sm />
-              </span>
-              <div class="err-row-body">
-                <div class="err-row-msg">{{ err.message }}</div>
-                @if (err.detail) {
-                  <div class="err-row-detail mono">{{ err.detail }}</div>
-                }
-                <div class="err-row-meta">
-                  <span class="err-row-field">
-                    @if (err.fieldNum) {
-                      <span class="err-row-num">{{ err.fieldNum }}</span>
-                    }
-                    <span>{{ err.fieldLabel }}</span>
+            <li>
+              <button
+                type="button"
+                class="err-row"
+                [disabled]="!err.navigationTarget"
+                (click)="reveal(err)"
+              >
+                <span class="err-row-bullet" aria-hidden="true">
+                  <icon-warning-sm />
+                </span>
+                <span class="err-row-body">
+                  <span class="err-row-msg">{{ err.message }}</span>
+                  @if (err.detail) {
+                    <span class="err-row-detail mono">{{ err.detail }}</span>
+                  }
+                  <span class="err-row-meta">
+                    <span class="err-row-field">
+                      @if (err.fieldNum) {
+                        <span class="err-row-num">{{ err.fieldNum }}</span>
+                      }
+                      <span>{{ err.fieldLabel }}</span>
+                    </span>
                   </span>
-                </div>
-              </div>
+                </span>
+              </button>
             </li>
           }
         </ul>

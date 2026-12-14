@@ -20,10 +20,6 @@ import {
   AppRoute,
   BannerVariant,
   CalculationImportStatus,
-  ExportFormat,
-  ExportScope,
-  OverheadCostKind,
-  SavedCalculationMetadata,
   SavedCalculationRecord,
   SortDirection,
   ToastVariant,
@@ -33,14 +29,12 @@ import { sortSavedCalculations } from '../../helpers/saved-calculation-sort.help
 import { UiStateService } from '../../services/ui-state/ui-state.service';
 import { CalculationsStoreService } from '../../services/calculations-store/calculations-store.service';
 import { CalculatorStateService } from '../../services/calculator-state/calculator-state.service';
-import { CalculatorService } from '../../services/calculator/calculator.service';
-import { buildMortgageInputs } from '../../helpers/mortgage-inputs.helper';
-import { buildScheduleCsv } from '../../helpers/csv-export.helper';
-import { createCalculationId } from '../../helpers/saved-calculation-identity.helper';
+import { CalculationExportService } from '../../services/calculation-export/calculation-export.service';
 import { SaveCalculationDialogComponent } from '../../dialogs/save-calculation/save-calculation-dialog.component';
 import { RenameCalculationDialogComponent } from '../../dialogs/rename-calculation/rename-calculation-dialog.component';
 import { DeleteCalculationDialogComponent } from '../../dialogs/delete-calculation/delete-calculation-dialog.component';
 import { ExportCalculationDialogComponent } from '../../dialogs/export-calculation/export-calculation-dialog.component';
+import { UnsavedChangesDialogComponent } from '../../dialogs/unsaved-changes/unsaved-changes-dialog.component';
 import { FormService } from '../../services/form/form';
 import {
   SavedCalculationsStateService,
@@ -74,6 +68,7 @@ import { BannerComponent } from '../../components/ui/banner/banner.component';
     RenameCalculationDialogComponent,
     DeleteCalculationDialogComponent,
     ExportCalculationDialogComponent,
+    UnsavedChangesDialogComponent,
     IconPlusComponent,
     IconDownloadComponent,
     IconSearchComponent,
@@ -90,7 +85,7 @@ export class CalculationsManagerComponent implements OnInit {
   private readonly uiStateService = inject(UiStateService);
   private readonly calculationsStore = inject(CalculationsStoreService);
   private readonly calculatorState = inject(CalculatorStateService);
-  private readonly calculatorService = inject(CalculatorService);
+  private readonly calculationExportService = inject(CalculationExportService);
   private readonly formService = inject(FormService);
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
@@ -100,6 +95,7 @@ export class CalculationsManagerComponent implements OnInit {
   private readonly renameDialog = viewChild.required(RenameCalculationDialogComponent);
   private readonly deleteDialog = viewChild.required(DeleteCalculationDialogComponent);
   private readonly exportDialog = viewChild.required(ExportCalculationDialogComponent);
+  private readonly unsavedChangesDialog = viewChild.required(UnsavedChangesDialogComponent);
 
   private readonly sortOptions: { value: SavedCalculationSortOption; label: string }[] = [
     { value: SavedCalculationSortOption.UPDATED, label: 'ostatnio zmodyfikowane' },
@@ -174,6 +170,7 @@ export class CalculationsManagerComponent implements OnInit {
   }
 
   readonly hasActiveFilter = computed(() => !!this.searchQuery());
+  readonly isLoading = this.savedCalculationsStateService.isLoading;
 
   readonly activeCalculationName = computed(() => this.formService.loadedCalculationName());
   /** Liczba kalkulacji w kopii zapasowej, gdy lista jest pusta — steruje banerem przywracania. */
@@ -189,6 +186,7 @@ export class CalculationsManagerComponent implements OnInit {
   async loadCalculation(calculation: SavedCalculation): Promise<void> {
     const record = this.findRecord(calculation);
     if (!record) return;
+    if (!(await this.confirmDiscardingUnsavedChanges())) return;
     this.ngZone.run(() => {
       this.formService.loadFromSavedCalculation(record.data, calculation.name);
     });
@@ -215,13 +213,27 @@ export class CalculationsManagerComponent implements OnInit {
   }
 
   async startDelete(calculation: SavedCalculation): Promise<void> {
+    const record = this.findRecord(calculation);
+    if (!record) return;
     const confirmed = await this.deleteDialog().open(calculation);
     if (!confirmed) return;
     await this.savedCalculationsStateService.remove(calculation.id);
-    if (this.formService.loadedCalculationName() === calculation.name) {
+    const wasLoaded = this.formService.loadedCalculationName() === calculation.name;
+    if (wasLoaded) {
       this.formService.loadedCalculationName.set(null);
     }
-    this.toastService.show(`Usunięto kalkulację „${calculation.name}"`);
+    this.toastService.show(`Usunięto kalkulację „${calculation.name}"`, ToastVariant.SUCCESS, {
+      label: 'Cofnij',
+      run: () => void this.undoDelete(record, wasLoaded),
+    });
+  }
+
+  private async undoDelete(record: SavedCalculationRecord, wasLoaded: boolean): Promise<void> {
+    await this.savedCalculationsStateService.restoreDeleted(record);
+    if (wasLoaded && this.formService.loadedCalculationName() === null) {
+      this.formService.loadedCalculationName.set(record.name);
+    }
+    this.toastService.show(`Przywrócono kalkulację „${record.name}"`);
   }
 
   async duplicateCalculation(calculation: SavedCalculation): Promise<void> {
@@ -240,6 +252,7 @@ export class CalculationsManagerComponent implements OnInit {
   }
 
   async navigateToNewCalculation(): Promise<void> {
+    if (!(await this.confirmDiscardingUnsavedChanges())) return;
     this.formService.setDefaults();
     await this.router.navigate(['']);
   }
@@ -272,27 +285,9 @@ export class CalculationsManagerComponent implements OnInit {
     const selection = await this.exportDialog().open();
     if (!selection) return;
 
-    const successMessage = `Wyeksportowano kalkulację „${calculation.name}"`;
-    if (selection.scope === ExportScope.PARAMETERS) {
-      await this.saveExportFile(() => this.calculationsStore.exportToFile(record), successMessage);
-      return;
-    }
-
-    const results = this.calculatorService.compute(buildMortgageInputs(record.data));
     await this.saveExportFile(
-      () =>
-        selection.format === ExportFormat.CSV
-          ? this.calculationsStore.exportCsvToFile(
-              `${calculation.name}.csv`,
-              buildScheduleCsv(results.schedule),
-              'Zapisz harmonogram do pliku CSV',
-            )
-          : this.calculationsStore.exportJsonToFile(
-              `${calculation.name}.json`,
-              JSON.stringify(results.schedule, null, 2),
-              'Zapisz harmonogram do pliku JSON',
-            ),
-      successMessage,
+      () => this.calculationExportService.export(record, selection),
+      `Wyeksportowano kalkulację „${calculation.name}"`,
     );
   }
 
@@ -310,45 +305,11 @@ export class CalculationsManagerComponent implements OnInit {
   }
 
   async saveCurrentCalculation(calculation: SavedCalculation): Promise<void> {
-    const existingRecord = this.findRecord(calculation);
-    if (!existingRecord) return;
-
-    const formData = this.formService.form.getRawValue();
-    const results = this.calculatorState.results();
-    const now = new Date().toISOString();
-
-    const metadata: SavedCalculationMetadata | undefined = results
-      ? {
-          firstInstallment: results.firstInstallment?.rate ?? 0,
-          totalInterest: results.totals.totalInterest,
-          totalCosts: results.totals.overheadCosts,
-          commission: results.totals.overheadCostsBreakdown
-            .filter((item) => item.kind === OverheadCostKind.LOAN_COMMISSION)
-            .reduce((sum, item) => sum + item.value, 0),
-          appraisalFee: results.totals.overheadCostsBreakdown
-            .filter((item) => item.kind === OverheadCostKind.APPRAISAL_FEE)
-            .reduce((sum, item) => sum + item.value, 0),
-          totalOverpayments: results.totals.prepayments,
-          totalPayments: results.totals.totalAllPayments,
-          overpaymentsEnabled: formData.prepayments.enabled,
-          trancheCount: formData.tranches.enabled
-            ? ((formData.tranches.fields.tranches as unknown[])?.length ?? 1)
-            : 1,
-          hasErrors: this.formService.form.invalid,
-        }
-      : undefined;
-
-    const updatedRecord: SavedCalculationRecord = {
-      ...existingRecord,
-      updatedAt: now,
-      metadata,
-      data: formData,
-    };
-
-    await this.calculationsStore.saveCalculation(updatedRecord);
-    await this.savedCalculationsStateService.refreshRecords();
-    this.formService.refreshLoadedCalculationSnapshot();
-    this.toastService.show(`Zapisano zmiany w „${calculation.name}"`);
+    if (this.formService.loadedCalculationName() !== calculation.name) return;
+    const savedName = await this.savedCalculationsStateService.saveCurrentFormToLoaded();
+    if (savedName) {
+      this.toastService.show(`Zapisano zmiany w „${savedName}"`);
+    }
   }
 
   async saveAsNewCalculation(): Promise<void> {
@@ -356,10 +317,7 @@ export class CalculationsManagerComponent implements OnInit {
     const name = await this.saveDialog().open(defaultName);
     if (!name) return;
 
-    const existingRecords = await this.calculationsStore.listCalculations();
-    const existingRecord = existingRecords.find((record) => record.name === name);
-
-    if (existingRecord) {
+    if (await this.savedCalculationsStateService.hasCalculationNamed(name)) {
       const overwrite = await confirmDialog(
         `Istnieje już kalkulacja o nazwie "${name}". Czy chcesz ją nadpisać?`,
         { title: 'Nadpisać kalkulację?', kind: 'warning' },
@@ -367,47 +325,14 @@ export class CalculationsManagerComponent implements OnInit {
       if (!overwrite) return;
     }
 
-    const formData = this.formService.form.getRawValue();
-    const results = this.calculatorState.results();
-    const now = new Date().toISOString();
+    await this.savedCalculationsStateService.saveCurrentFormAs(name);
+    this.toastService.show(`Zapisano kalkulację „${name}"`);
+  }
 
-    const metadata: SavedCalculationMetadata | undefined = results
-      ? {
-          firstInstallment: results.firstInstallment?.rate ?? 0,
-          totalInterest: results.totals.totalInterest,
-          totalCosts: results.totals.overheadCosts,
-          commission: results.totals.overheadCostsBreakdown
-            .filter((item) => item.kind === OverheadCostKind.LOAN_COMMISSION)
-            .reduce((sum, item) => sum + item.value, 0),
-          appraisalFee: results.totals.overheadCostsBreakdown
-            .filter((item) => item.kind === OverheadCostKind.APPRAISAL_FEE)
-            .reduce((sum, item) => sum + item.value, 0),
-          totalOverpayments: results.totals.prepayments,
-          totalPayments: results.totals.totalAllPayments,
-          overpaymentsEnabled: formData.prepayments.enabled,
-          trancheCount: formData.tranches.enabled
-            ? ((formData.tranches.fields.tranches as unknown[])?.length ?? 1)
-            : 1,
-          hasErrors: this.formService.form.invalid,
-        }
-      : undefined;
-
-    // nadpisanie istniejącej kalkulacji zachowuje jej identyfikator i datę utworzenia
-    const record: SavedCalculationRecord = {
-      id: existingRecord?.id ?? createCalculationId(),
-      name,
-      createdAt: existingRecord?.createdAt ?? now,
-      updatedAt: now,
-      metadata,
-      data: formData,
-    };
-
-    await this.calculationsStore.saveCalculation(record);
-    await this.savedCalculationsStateService.refreshRecords();
-    if (name === this.formService.loadedCalculationName()) {
-      this.formService.refreshLoadedCalculationSnapshot();
-    }
-    this.toastService.show(`Zapisano nową kalkulację „${name}"`);
+  /** `true`, gdy formularz nie ma niezapisanych zmian albo użytkownik zgodził się je porzucić. */
+  private async confirmDiscardingUnsavedChanges(): Promise<boolean> {
+    if (!this.formService.hasUnsavedChanges()) return true;
+    return this.unsavedChangesDialog().open(this.formService.loadedCalculationName());
   }
 
   private findRecord(calculation: SavedCalculation): SavedCalculationRecord | undefined {

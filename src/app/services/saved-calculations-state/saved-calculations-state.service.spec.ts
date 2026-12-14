@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { MortgageFormRawValue, SavedCalculationRecord } from '../../model';
 import { CalculationsStoreService } from '../calculations-store/calculations-store.service';
+import { FormService } from '../form/form';
 import { storageKeyForStoreFile } from '../platform/local-storage-store';
 import { SavedCalculationsStateService } from './saved-calculations-state.service';
 
@@ -155,5 +156,69 @@ describe('SavedCalculationsStateService (zapis kalkulacji)', () => {
     await service.loadAll();
 
     expect(service.backupRecordCount()).toBe(0);
+  });
+
+  describe('zapis bieżącego formularza', () => {
+    let formService: FormService;
+
+    beforeEach(() => {
+      formService = TestBed.inject(FormService);
+    });
+
+    it('„Zapisz jako” zapisuje formularz i oznacza go jako wczytaną kalkulację', async () => {
+      seedStore([]);
+      formService.form.controls.basicData.controls.loanAmount.setValue(350_000);
+
+      await service.saveCurrentFormAs('Nowa oferta');
+
+      const [record] = storedRecords();
+      expect(record.name).toBe('Nowa oferta');
+      expect(record.data.basicData.loanAmount).toBe(350_000);
+      expect(formService.loadedCalculationName()).toBe('Nowa oferta');
+      expect(formService.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('„Zapisz jako” z nazwą istniejącej kalkulacji nadpisuje ją z zachowaniem identyfikatora', async () => {
+      seedStore([buildRecord('Oferta', 'id-oferta')]);
+
+      await service.saveCurrentFormAs('Oferta');
+
+      const records = storedRecords();
+      expect(records).toHaveLength(1);
+      expect(records[0].id).toBe('id-oferta');
+      expect(records[0].createdAt).toBe('2026-01-01T00:00:00.000Z');
+    });
+
+    it('„Zapisz” aktualizuje wczytaną kalkulację', async () => {
+      seedStore([buildRecord('Oferta', 'id-oferta')]);
+      formService.markAsLoadedCalculation('Oferta');
+      formService.form.controls.basicData.controls.loanAmount.setValue(360_000);
+
+      const savedName = await service.saveCurrentFormToLoaded();
+
+      expect(savedName).toBe('Oferta');
+      expect(storedRecords()[0].data.basicData.loanAmount).toBe(360_000);
+      expect(formService.isLoadedCalculationModified()).toBe(false);
+    });
+
+    it('„Zapisz” bez wczytanej kalkulacji niczego nie zapisuje', async () => {
+      seedStore([]);
+
+      expect(await service.saveCurrentFormToLoaded()).toBeNull();
+      expect(storedRecords()).toEqual([]);
+    });
+  });
+
+  it('cofnięcie usunięcia przywraca rekord z tym samym identyfikatorem', async () => {
+    const record = buildRecord('Oferta', 'id-oferta');
+    seedStore([record]);
+    await service.loadAll();
+    await service.remove('id-oferta');
+
+    await service.restoreDeleted(record);
+
+    expect(storedRecords().map((restored) => [restored.id, restored.name])).toEqual([
+      ['id-oferta', 'Oferta'],
+    ]);
   });
 });

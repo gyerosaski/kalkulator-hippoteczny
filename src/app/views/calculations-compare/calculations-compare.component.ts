@@ -47,6 +47,7 @@ import { SwitchComponent } from '../../components/ui/switch/switch.component';
 import { SegmentedComponent } from '../../components/ui/segmented/segmented.component';
 import { ComparisonTrendModeLabelPipe } from '../../pipes/comparison-trend-mode-label/comparison-trend-mode-label.pipe';
 import { ViewHeaderComponent } from '../../components/ui/view-header/view-header.component';
+import { EmptyStateComponent } from '../../components/ui/empty-state/empty-state.component';
 
 const TREND_BALANCE_TICK_STEP = 50_000;
 const TREND_STACK_TICK_STEP = 5_000;
@@ -74,6 +75,7 @@ const TREND_STACK_TICK_STEP = 5_000;
     SegmentedComponent,
     ComparisonTrendModeLabelPipe,
     ViewHeaderComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './calculations-compare.component.html',
   styleUrls: ['./calculations-compare.component.scss'],
@@ -83,6 +85,11 @@ const TREND_STACK_TICK_STEP = 5_000;
 export class CalculationsCompareComponent implements OnInit {
   protected readonly comparisonState = inject(ComparisonStateService);
   private readonly savedCalculationsState = inject(SavedCalculationsStateService);
+  /** Liczba zapisanych kalkulacji — pusty stan podpowiada, czego brakuje do porównania. */
+  protected readonly savedCalculationsCount = computed(
+    () => this.savedCalculationsState.records().length,
+  );
+
   private readonly toastService = inject(ToastService);
   private readonly uiStateService = inject(UiStateService);
   private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);

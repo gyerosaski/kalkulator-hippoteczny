@@ -27,6 +27,8 @@ export interface ChartSlice extends DonutSlice {
 export interface FormSectionNavigationTarget {
   sectionId: FormSectionId;
   subsectionKey?: string;
+  /** Id pola formularza, które po przewinięciu dostaje fokus (np. z listy błędów). */
+  focusElementId?: string;
   /**
    * Identyfikator konkretnego elementu dynamicznej listy w podsekcji (np. nazwa kosztu
    * dodatkowego). Gdy ustawiony, przewinięcie i wyróżnienie celują w ten element,
@@ -145,9 +147,16 @@ export enum IconSize {
   SMALL = 'SMALL',
 }
 
+/** Akcja dostępna w powiadomieniu (np. „Cofnij”). */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
 export interface Toast {
   message: string;
   variant: ToastVariant;
+  action?: ToastAction;
 }
 
 export interface RateChartPoint {
@@ -225,4 +234,37 @@ export interface RateChartTooltipModel {
   readonly paddingY: number;
   readonly rateLabel: string;
   readonly dateLabel: string;
+}
+
+export enum FormErrorSection {
+  BASIC_DATA = 'Dane podstawowe',
+  RATE_PERIODS = 'Oprocentowanie',
+  TRANCHES = 'Transze',
+  PREPAYMENTS = 'Nadpłaty',
+  OVERHEAD_COSTS = 'Koszty okołokredytowe i promocje',
+}
+
+export interface FormError {
+  section: FormErrorSection;
+  message: string;
+  detail?: string;
+  fieldNum?: string;
+  fieldLabel: string;
+  fieldId: string;
+  /** Miejsce w formularzu, do którego prowadzi kliknięcie błędu na liście. */
+  navigationTarget?: FormSectionNavigationTarget;
+}
+
+/** Pole formularza wskazywane w komunikacie o błędzie: etykieta i miejsce w formularzu. */
+export interface FormFieldReference {
+  section: FormErrorSection;
+  label: string;
+  fieldNum?: string;
+  navigationTarget: FormSectionNavigationTarget;
+}
+
+/** Błędy formularza jednej sekcji na liście błędów. */
+export interface FormErrorGroup {
+  section: FormErrorSection;
+  items: FormError[];
 }

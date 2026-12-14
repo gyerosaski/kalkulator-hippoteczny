@@ -13,16 +13,26 @@
   }
 
   @if (calculations().length === 0) {
-    <div class="empty-state">
-      <icon-calendar-list />
-      <div class="empty-title">Brak pasujących kalkulacji</div>
-      <div class="empty-sub">
-        Zmień filtry albo wyczyść pole szukania, aby zobaczyć wszystkie zapisane warianty.
-      </div>
-      @if (hasActiveFilter()) {
-        <button class="btn btn--ghost" (click)="clearFilters.emit()">Wyczyść filtry</button>
-      }
-    </div>
+    @if (isLoading()) {
+      <ui-empty-state heading="Wczytywanie kalkulacji…">
+        <icon-calendar-list slot="icon" />
+      </ui-empty-state>
+    } @else if (hasActiveFilter()) {
+      <ui-empty-state heading="Brak pasujących kalkulacji">
+        <icon-calendar-list slot="icon" />
+        Zmień frazę wyszukiwania albo wyczyść pole szukania, aby zobaczyć wszystkie zapisane
+        kalkulacje.
+        <button slot="actions" class="btn btn--ghost" type="button" (click)="clearFilters.emit()">
+          Wyczyść filtry
+        </button>
+      </ui-empty-state>
+    } @else {
+      <ui-empty-state heading="Nie masz jeszcze zapisanych kalkulacji">
+        <icon-calendar-list slot="icon" />
+        Przygotuj kalkulację w widoku „Kalkulator” i zapisz ją przyciskiem „Zapisz jako” albo
+        zaimportuj plik z kalkulacjami.
+      </ui-empty-state>
+    }
   } @else {
     @for (calculation of calculations(); track calculation.name) {
       <div

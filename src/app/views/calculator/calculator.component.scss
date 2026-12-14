@@ -30,6 +30,34 @@
   }
 }
 
+.calculator-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.calculator-name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: opacity var(--duration-base) ease;
+}
+
+/* Wyniki z ostatniego poprawnego stanu formularza — przygaszone i nieinteraktywne */
+.results-stack--stale {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+}
+
 /* Tablet i telefon: kolumny jedna pod drugą, przewija się cały widok zamiast każdej kolumny osobno */
 @media (max-width: $breakpoint-tablet-wide) {
   :host {

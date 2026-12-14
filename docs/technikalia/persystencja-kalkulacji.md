@@ -101,6 +101,38 @@ sukcesem, a dev startuje z pustą listą.
 Ścieżka produkcyjna (Tauri desktop) pozostaje nietknięta — `isTauriRuntime()` zawsze wybiera tam
 natywny store, a seed i fallbacki przeglądarkowe nie są używane.
 
+## Szkic formularza — `draft.json`
+
+`FormDraftService` (`src/app/services/form-draft/form-draft.service.ts`) utrwala stan formularza
+kalkulatora między uruchomieniami aplikacji.
+
+- Plik: `draft.json` (Tauri, `%APPDATA%/kalkulator-hippoteczny/`) albo wpis `tauri-store:draft.json`
+  (tryb przeglądarkowy); klucz `draft`, wartość typu `FormDraft`:
+  `{ data: MortgageFormRawValue, loadedCalculationName, loadedCalculationSnapshot }`.
+- Start: `provideAppInitializer` w `app.config.ts` wywołuje `initialize()` przed pierwszym renderem.
+  Szkic przywraca `FormService.restoreDraft()` — odbudowa formularza oraz nazwa i migawka wczytanej
+  kalkulacji, dzięki czemu stan „zmodyfikowana” przeżywa restart. Nieczytelny szkic → `setDefaults()`.
+- Autozapis: `toObservable(FormService.draftState)` z `debounceTime(300)` oraz natychmiastowy zapis
+  przy `pagehide` (zamknięcie okna w trakcie odliczania). Błędy zapisu są ignorowane — szkic nie może
+  blokować pracy z formularzem.
+- Niezapisane zmiany: `FormService.hasUnsavedChanges` porównuje migawkę JSON formularza z migawką
+  wczytanej kalkulacji albo — gdy żadna nie jest wczytana — z migawką nowej kalkulacji (ustawianą przy
+  konstrukcji serwisu i w `setDefaults()`). Na tej podstawie `UnsavedChangesDialogComponent` pyta
+  o porzucenie zmian przed `Wczytaj` i `Nowa kalkulacja`.
+
+## Zapis z widoków „Kalkulator” i „Twoje kalkulacje”
+
+- `SavedCalculationsStateService.saveCurrentFormAs(name)` (nadpisanie istniejącej nazwy zachowuje `id`
+  i `createdAt`) oraz `saveCurrentFormToLoaded()` są wspólne dla obu widoków; potwierdzenie nadpisania
+  i dialog nazwy zostają w widokach. Metadane listy buduje `buildSavedCalculationMetadata`
+  (`src/app/helpers/saved-calculation-metadata.helper.ts`). Po „Zapisz jako” zapisana kalkulacja staje
+  się wczytaną (`FormService.markAsLoadedCalculation`).
+- Cofnięcie usunięcia: `restoreDeleted(record)` zapisuje ponownie ten sam rekord (to samo `id`);
+  zajęta w międzyczasie nazwa dostaje unikalny wariant (`buildUniqueCalculationName`).
+- Eksport: `CalculationExportService.export(record, selection)` — parametry (JSON) albo harmonogram
+  przeliczony z `record.data` (CSV/JSON). Widok kalkulatora eksportuje rekord tymczasowy zbudowany
+  z bieżącego formularza.
+
 ## Ustawienia aplikacji — `settings.json`
 
 Ustawienia aplikacji (motyw i gęstość interfejsu) przechowuje `AppSettingsStoreService`

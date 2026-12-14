@@ -498,3 +498,75 @@ describe('FormService — walidacje dat względem okresu spłaty', () => {
     });
   });
 });
+
+describe('FormService — sekcje opcjonalne i niezapisane zmiany', () => {
+  let service: FormService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(FormService);
+  });
+
+  it('błędne pole wyłączonej sekcji kosztów nie blokuje formularza', () => {
+    service.form.controls.overheadCosts.controls.enabled.setValue(true);
+    service.overheadCostsGroup.controls.appraisal.controls.appraisalFee.setValue(-100);
+    expect(service.form.valid).toBe(false);
+
+    service.form.controls.overheadCosts.controls.enabled.setValue(false);
+
+    expect(service.form.valid).toBe(true);
+    expect(service.form.getRawValue().overheadCosts.fields.appraisal.appraisalFee).toBe(-100);
+  });
+
+  it('błędne pole wyłączonej sekcji nadpłat nie blokuje formularza', () => {
+    service.form.controls.prepayments.controls.enabled.setValue(true);
+    service.prepaymentsGroup.controls.earlyRepaymentCommission.controls.ratePct.setValue(150);
+    expect(service.form.valid).toBe(false);
+
+    service.form.controls.prepayments.controls.enabled.setValue(false);
+
+    expect(service.form.valid).toBe(true);
+  });
+
+  it('nowa kalkulacja nie ma niezapisanych zmian, dopóki formularz się nie zmieni', () => {
+    expect(service.hasUnsavedChanges()).toBe(false);
+
+    service.form.controls.basicData.controls.propertyValue.setValue(650_000);
+    expect(service.hasUnsavedChanges()).toBe(true);
+
+    service.setDefaults();
+    expect(service.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('wczytana kalkulacja ma niezapisane zmiany tylko po modyfikacji formularza', () => {
+    const data = service.form.getRawValue();
+    service.loadFromSavedCalculation(data, 'Oferta A');
+    expect(service.hasUnsavedChanges()).toBe(false);
+
+    service.form.controls.basicData.controls.loanAmount.setValue(350_000);
+    expect(service.hasUnsavedChanges()).toBe(true);
+    expect(service.isLoadedCalculationModified()).toBe(true);
+
+    service.markAsLoadedCalculation('Oferta A — kopia');
+    expect(service.loadedCalculationName()).toBe('Oferta A — kopia');
+    expect(service.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('przywrócony szkic zachowuje stan niezapisanych zmian wczytanej kalkulacji', () => {
+    const savedData = service.form.getRawValue();
+    const modifiedData = {
+      ...savedData,
+      basicData: { ...savedData.basicData, loanAmount: 333_000 },
+    };
+
+    service.restoreDraft({
+      data: modifiedData,
+      loadedCalculationName: 'Oferta A',
+      loadedCalculationSnapshot: JSON.stringify(savedData),
+    });
+
+    expect(service.form.controls.basicData.controls.loanAmount.value).toBe(333_000);
+    expect(service.loadedCalculationName()).toBe('Oferta A');
+    expect(service.isLoadedCalculationModified()).toBe(true);
+  });
+});

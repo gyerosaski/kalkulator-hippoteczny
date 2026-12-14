@@ -1,0 +1,22 @@
+<button
+  #trigger
+  type="button"
+  class="info-tip-trigger"
+  [attr.aria-label]="'Pomoc: ' + subject()"
+  [attr.aria-describedby]="tooltipId"
+  (focus)="show()"
+  (blur)="hide()"
+  (keydown.escape)="hide()"
+>
+  <icon-info />
+</button>
+<span
+  class="info-tip-bubble"
+  role="tooltip"
+  [id]="tooltipId"
+  [class.info-tip-bubble--visible]="visible()"
+  [class.info-tip-bubble--above]="opensAbove()"
+  [style.top.px]="top()"
+  [style.left.px]="left()"
+  >{{ text() }}</span
+>

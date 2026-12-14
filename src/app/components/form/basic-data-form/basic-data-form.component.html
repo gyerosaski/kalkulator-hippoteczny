@@ -11,6 +11,8 @@
           [formControl]="propertyValueControl"
           suffix="zł"
           [decimals]="2"
+          [step]="1000"
+          [min]="0"
           (valueChange)="onPropertyValueChanged()"
         />
       </ui-field>
@@ -21,16 +23,26 @@
           [formControl]="loanAmountControl"
           suffix="zł"
           [decimals]="2"
+          [step]="1000"
+          [min]="0"
           (valueChange)="onLoanAmountChanged()"
         />
       </ui-field>
 
-      <ui-field num="3" label="LTV" inputId="ltv">
+      <ui-field
+        num="3"
+        label="LTV"
+        inputId="ltv"
+        help="Stosunek kwoty kredytu do wartości nieruchomości. Przy LTV powyżej 80% banki zwykle doliczają ubezpieczenie niskiego wkładu."
+      >
         <ui-number-input
           inputId="ltv"
           [formControl]="ltvControl"
           suffix="%"
           [decimals]="2"
+          [step]="1"
+          [min]="0"
+          [max]="100"
           (valueChange)="onLtvChanged()"
         />
       </ui-field>
@@ -42,7 +54,9 @@
           <ui-number-input
             inputId="loan-period"
             [value]="loanPeriodDisplayValue"
-            [decimals]="0"
+            [decimals]="loanPeriodDecimals"
+            [step]="1"
+            [min]="1"
             (valueChange)="onLoanPeriodValueChanged($event)"
           />
           <ui-segmented
@@ -58,7 +72,12 @@
         <ui-month-picker inputId="start-date" [formControl]="startDateControl" />
       </ui-field>
 
-      <ui-field num="6" label="Początek spłat kapitału" inputId="capital-start-date">
+      <ui-field
+        num="6"
+        label="Początek spłat kapitału"
+        inputId="capital-start-date"
+        help="Miesiąc pierwszej raty z częścią kapitałową. Późniejsza data oznacza karencję — do tego czasu spłacane są wyłącznie odsetki."
+      >
         <ui-month-picker inputId="capital-start-date" [formControl]="capitalStartDateControl" />
       </ui-field>
     </div>
