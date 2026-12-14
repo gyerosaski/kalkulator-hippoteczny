@@ -4,7 +4,6 @@ import {
   ScheduleRow,
   ColorCodeArea,
   ChartSlice,
-  LEGEND_TOTAL_ACTIVE,
   LegendId,
   InterestComponentItem,
 } from '../../../model';
@@ -53,16 +52,6 @@ export class ResultsDonutChartTotalComponent {
     if (this.selectedRow()) return '';
     const rrso = this.results()?.rrso;
     return rrso != null ? (this.formatRatePipe.transform(rrso) ?? '') : '';
-  });
-
-  private readonly percentageFormat1 = new Intl.NumberFormat('pl-PL', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-
-  private readonly percentageFormat2 = new Intl.NumberFormat('pl-PL', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
   });
 
   private readonly overheadCostBreakdownService = inject(OverheadCostBreakdownService);
@@ -172,40 +161,5 @@ export class ResultsDonutChartTotalComponent {
       });
     }
     return sortChartSlicesBySignificance(slices);
-  });
-
-  private formatPercentage(value: number): string {
-    const formatter = value < 0.05 ? this.percentageFormat2 : this.percentageFormat1;
-    return `${formatter.format(value)}%`;
-  }
-
-  centerContent = computed<{ label: string; value: string }>(() => {
-    const label = this.activeLabel();
-    const results = this.results();
-    if (!label || !results) return { label: '', value: '' };
-
-    const cumulative = this.cumulativeToSelected();
-    const totalAllPayments = cumulative?.total ?? results.totals.totalAllPayments;
-    const loanAmount = results.totals.totalCapital;
-
-    if (label === LEGEND_TOTAL_ACTIVE) {
-      const percentage = loanAmount > 0 ? (totalAllPayments / loanAmount) * 100 : 0;
-      return { label: '% kwoty kredytu', value: this.formatPercentage(percentage) };
-    }
-
-    for (const slice of this.totalSlices()) {
-      if (slice.label === label) {
-        const percentage = totalAllPayments > 0 ? (slice.value / totalAllPayments) * 100 : 0;
-        return { label: '% sumy płatności', value: this.formatPercentage(percentage) };
-      }
-      for (const child of slice.children ?? []) {
-        if (child.label === label) {
-          const percentage = totalAllPayments > 0 ? (child.value / totalAllPayments) * 100 : 0;
-          return { label: '% sumy płatności', value: this.formatPercentage(percentage) };
-        }
-      }
-    }
-
-    return { label: '', value: '' };
   });
 }

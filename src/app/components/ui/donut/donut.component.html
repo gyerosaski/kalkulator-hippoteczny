@@ -3,9 +3,9 @@
     class="donut-svg"
     [attr.viewBox]="'0 0 ' + size() + ' ' + size()"
     role="img"
-    [attr.aria-labelledby]="chartTitleId + ' ' + chartDescriptionId"
+    [attr.aria-label]="resolvedChartTitle()"
+    [attr.aria-describedby]="chartDescriptionId"
   >
-    <title [attr.id]="chartTitleId">{{ resolvedChartTitle() }}</title>
     <desc [attr.id]="chartDescriptionId">{{ resolvedChartDescription() }}</desc>
     <circle
       [attr.cx]="centerCoordinate()"

@@ -17,10 +17,12 @@ Opis funkcjonalny (typy wykresów, osie, serie, tooltipy, zachowania) żyje w `d
 
 ## Dostępność wykresów
 
-- Każdy wykres SVG ma `role="img"` oraz `aria-labelledby` wskazujące na `<title>` i `<desc>`.
-  Donut (`ui-donut`) ma opcjonalne wejścia `chartTitle`/`chartDescription`; domyślnie tytuł pochodzi
-  z etykiety środka, a opis z listy segmentów. Wykresy trendu i oprocentowania budują opis w `computed()`
-  (zakres lat, wybrany rok, poziomy oprocentowania).
+- Każdy wykres SVG ma `role="img"` oraz dostępną nazwę i opis. Wykresy trendu i oprocentowania używają
+  `aria-labelledby` wskazującego na `<title>` i `<desc>`. Donut (`ui-donut`) nie zawiera elementu `<title>`
+  (jego obecność powodowałaby natywny tooltip przeglądarki po najechaniu), tylko `aria-label` z tytułem oraz
+  `aria-describedby` wskazujące na `<desc>`. Ma opcjonalne wejścia `chartTitle`/`chartDescription`; domyślnie
+  tytuł pochodzi z etykiety środka, a opis z listy segmentów. Wykresy trendu i oprocentowania budują opis
+  w `computed()` (zakres lat, wybrany rok, poziomy oprocentowania).
 - Kolumny roczne wykresu trendu (`<g class="trend-chart-bar-group">`) mają `role="button"`, `tabindex="0"`,
   `aria-pressed`, `aria-label` oraz obsługę Enter/Spacji; mają też widoczny styl `:focus-visible`.
 - W `ui-legend` rozwijanie pozycji i kopiowanie wartości to natywne przyciski (`aria-expanded`, `title`).

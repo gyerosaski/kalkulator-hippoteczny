@@ -23,8 +23,7 @@ export class DonutComponent {
 
   sliceHover = output<string | null>();
 
-  protected readonly chartTitleId = `donut-title-${++nextDonutId}`;
-  protected readonly chartDescriptionId = `donut-desc-${nextDonutId}`;
+  protected readonly chartDescriptionId = `donut-desc-${++nextDonutId}`;
 
   protected readonly resolvedChartTitle = computed(
     () => this.chartTitle() || this.centerLabel() || 'Wykres pierścieniowy',
